@@ -26,3 +26,12 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Python (telegram-bot)
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# TS
+*.tsbuildinfo
