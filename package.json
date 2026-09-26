@@ -1,0 +1,28 @@
+{
+  "name": "opensea-clone",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OpenSea clone — NFT-маркетплейс (Next.js App Router + TypeScript + FSD). Тёмная тема по мотивам opensea.vu",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "clean": "node -e \"require('fs').rmSync('.next',{recursive:true,force:true})\"",
+    "predev": "node scripts/free-port.js 3000 && npm run clean",
+    "prebuild": "npm run clean"
+  },
+  "dependencies": {
+    "next": "15.1.6",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.5.0"
+  }
+}

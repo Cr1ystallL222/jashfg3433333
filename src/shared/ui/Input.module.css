@@ -1,0 +1,43 @@
+.wrap {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius-m);
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  padding: 0 12px;
+  height: 52px;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(7, 134, 255, 0.18);
+}
+.input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+  outline: none;
+  font-family: inherit;
+}
+.input::placeholder {
+  color: var(--faint);
+}
+.slot {
+  flex-shrink: 0;
+  display: inline-flex;
+  color: var(--muted);
+}
+.slot button {
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 4px;
+  display: inline-flex;
+}

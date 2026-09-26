@@ -1,0 +1,652 @@
+/**
+ * Админка — стили как в настройках + карточки статистики.
+ */
+
+/* Кнопка-раздел в сайдбаре: сбрасываем дефолты <button>, чтобы выглядела как Link из настроек */
+.sideBtn {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.empty {
+  margin-top: 20px;
+  color: var(--muted);
+}
+
+.tableWrap {
+  margin-top: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.table th {
+  text-align: left;
+  padding: 12px 16px;
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.table tr:last-child td {
+  border-bottom: none;
+}
+/* Булавка закрепа в модалке клиента: контурная → залитая акцентом */
+.pinBtn {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.pinBtn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.pinBtnActive {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+/* Заметка в режиме просмотра: карточка с акцентной полосой слева */
+.noteView {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-m);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Иконки действий прямо в строке таблицы (карандаш + булавка), компактные */
+.rowActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.rowIconBtn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.rowIconBtn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.rowIconBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.rowIconBtnActive {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+/* Управление клиентом: карточки (как настройки) */
+.mgCard {
+  margin-top: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  overflow: hidden;
+}
+.mgPad {
+  padding: 16px;
+}
+/* Карточка профиля клиента: шапка-кнопка + сворачиваемое тело */
+.mgProfileHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.mgProfileHead:hover {
+  background: var(--surface-2);
+}
+.mgProfileTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mgProfileChev {
+  display: inline-flex;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.mgProfileChev svg {
+  transition: transform 0.2s ease;
+}
+.mgProfileChevOpen svg {
+  transform: rotate(180deg);
+}
+/* Строки профиля (иконка + подпись + значение) группами */
+.mgLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 7px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.mgLineIcon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.mgLineLabel {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.mgLineValue {
+  font-weight: 600;
+  margin-left: auto;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.mgLineGroup {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.mgAction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+}
+.mgAction:hover {
+  background: var(--surface-2);
+}
+.mgActionIcon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.mgActionChev {
+  display: none;
+}
+/* Действия управления: на ПК — сетка карточек 3 в ряд */
+.mgActionsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+/* На телефоне — привычный список строкой */
+@media (max-width: 860px) {
+  .mgActionsGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .mgAction {
+    flex-direction: row;
+    gap: 12px;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    text-align: left;
+  }
+  .mgAction + .mgAction {
+    border-top: 1px solid var(--border);
+  }
+  .mgActionIcon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .mgActionChev {
+    margin-left: auto;
+    display: inline-flex;
+    color: var(--faint);
+    flex-shrink: 0;
+  }
+}
+/* Тесные кнопки степеней в мастере: длинное «Предупреждение» влезает переносом.
+   Глобально (модалка и на ПК тоже), не в медиа — иначе десктоп не чинится. */
+.sevBtn {
+  font-size: 12px;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+/* Строка таблицы клиентов кликабельна (ведёт на страницу управления) */
+.mgRow {
+  cursor: pointer;
+}
+
+.promoForm {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.promoInput {
+  flex: 1;
+  min-width: 160px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+}
+.promoBtn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.promoBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* Красная кнопка необратимых массовых действий (стереть заметки/промокоды) */
+.dangerBtn {
+  height: 40px;
+  min-width: 108px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: none;
+  background: var(--danger);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dangerBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* Призрачная пилюля — пара к dangerBtn в подтверждениях (та же геометрия) */
+.ghostPill {
+  height: 40px;
+  min-width: 108px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ghostPill:hover {
+  border-color: var(--muted);
+}
+/* Кнопки подвала модалки клиента: одинаковые габариты независимо от текста */
+.modalBtn {
+  min-width: 108px;
+  height: 48px;
+  box-sizing: border-box;
+  line-height: 1;
+  flex-shrink: 0;
+}
+/* Карточки лимитов (мин. деп/выв): обычная клетка сетки как остальные, плюс степпер */
+.limitCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+.limitCardIcon {
+  width: 52px;
+  height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--text);
+}
+.limitCardLabel {
+  font-size: 15px;
+  font-weight: 700;
+}
+.limitStepperRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.limitArrow {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.limitArrow:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.limitArrow:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.limitArrowLeft svg {
+  transform: rotate(90deg);
+}
+.limitArrowRight svg {
+  transform: rotate(-90deg);
+}
+.limitValBtn {
+  min-width: 88px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.limitValBtn:hover {
+  filter: brightness(1.2);
+}
+/* Раскрывашка инфо в модалке: плавность через grid-rows (без замера высоты) */
+.detailsToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 4px 0;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.detailsToggle:hover {
+  color: var(--text);
+}
+.detailsToggle svg {
+  transition: transform 0.2s ease;
+}
+.detailsToggleOpen svg {
+  transform: rotate(180deg);
+}
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s ease;
+}
+.collapseOpen {
+  grid-template-rows: 1fr;
+}
+.collapseInner {
+  overflow: hidden;
+  min-height: 0;
+}
+.promoError {
+  margin-top: 8px;
+  color: var(--danger);
+  font-size: 13px;
+}
+/* Поле лимита с кодом валюты внутри справа (RUB ···) */
+.limitField {
+  position: relative;
+  flex: 1;
+  min-width: 160px;
+  display: flex;
+}
+.limitField input {
+  width: 100%;
+  padding-right: 56px;
+}
+.limitCode {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.badgeActive {
+  display: inline-flex;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--success);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.badgeOff {
+  display: inline-flex;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.badgeDel {
+  display: inline-flex;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.deleteBtn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.deleteBtn:hover {
+  background: var(--surface-2);
+}
+
+.periods {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.pill {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pill:hover {
+  border-color: var(--border-soft);
+}
+.pillActive {
+  background: #232325;
+  border-color: #3a3a40;
+  color: #fff;
+}
+:global(html.light) .pillActive {
+  background: #e4e6e8;
+  border-color: #d2d4d7;
+  color: var(--text);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.card {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cardLabel {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.cardValue {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.cardHint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Страны в статистике: код + бар + счётчик */
+.countryRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+.countryRow + .countryRow {
+  border-top: 1px solid var(--border);
+}
+.countryCode {
+  min-width: 96px;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.countryBar {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.countryFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.countryCount {
+  min-width: 40px;
+  text-align: right;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  /* На узком экране поля формы — в столбик на всю ширину */
+  .promoInput {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .promoBtn {
+    width: 100%;
+  }
+}

@@ -1,0 +1,232 @@
+/**
+ * Боковая шторка (см. комментарий в MobileMenu.tsx).
+ *
+ * Механика:
+ * - `.overlay` — прозрачный контейнер на весь экран.
+ * - `.backdrop` — простое затемнение БЕЗ блюра, плавно проявляется.
+ * - `.drawer` — панель на ВСЮ ширину экрана, непрозрачная всегда:
+ *   чистый слайд translateX(-105%) → 0 за 500ms, закрытие — обратно влево.
+ *   Никакой полоски страницы сбоку — перекрывает целиком.
+ *   Во время свайпа transform выставляется инлайном (transition: none).
+ * - `.item` — лёгкий каскад при открытии; при закрытии только гаснут.
+ *
+ * EXIT_MS в tsx (500мс) = длительности transition здесь.
+ */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.backdropShow {
+  opacity: 1;
+}
+
+.drawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  /* На всю ширину — страница перекрывается целиком, без полосок по бокам */
+  width: 100%;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 1;
+  transform: translateX(-105%);
+  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+  /* Подсказка браузеру: анимация transform — на GPU */
+  will-change: transform;
+  /* Жест свайпа обрабатываем сами, браузерный back-swipe не нужен */
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+.drawer::-webkit-scrollbar {
+  display: none;
+}
+.drawerOpen {
+  transform: none;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 12px;
+}
+/* Крестик в круге-обводке */
+.close {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border-soft);
+  background: transparent;
+  border-radius: 50%;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+.close:hover {
+  background: var(--surface);
+}
+.close:active {
+  transform: scale(0.94);
+}
+
+.group {
+  padding: 4px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+    background 0.15s;
+}
+.itemShown {
+  opacity: 1;
+  transform: none;
+}
+.item:hover {
+  background: var(--surface);
+}
+/* Закрытие: пункты только гаснут, вниз НЕ сползают */
+.leaving .item {
+  transform: none;
+  transition: opacity 0.18s ease;
+}
+/* Круглая иконка-обводка */
+.tile {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--border-soft);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--text);
+}
+/* Карточка профиля под шапкой (как кошелёк в оригинале):
+   аватар + логин/почта слева, кнопка «Профиль» справа */
+.profileCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 16px 10px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.profileMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.profileMeta strong {
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.profileMeta small {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.profileBtn {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 12px 20px;
+}
+.bottom {
+  margin-top: auto;
+  padding: 20px 16px 16px;
+}
+/* Строка темы над низом шторки */
+.themeRow {
+  padding: 4px 16px;
+}
+/* Ряд «Войти» (тёмная) / «Регистрация» (синяя) — ссылки на страницы */
+.authRow {
+  display: flex;
+  gap: 10px;
+}
+.loginBtn,
+.registerBtn {
+  flex: 1;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.loginBtn {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.registerBtn {
+  background: var(--accent);
+  color: #fff;
+}
+/* Красная строка выхода: геометрия — от .item (тот же className в tsx),
+   здесь только красное переопределение + сброс дефолтов кнопки */
+.logoutRow {
+  width: 100%;
+  border: none;
+  background: none;
+  color: var(--danger);
+  font-weight: 600;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.logoutRow:hover {
+  background: var(--surface);
+}
+.logoutRow .tile {
+  color: var(--danger);
+}

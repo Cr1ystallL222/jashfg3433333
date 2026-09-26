@@ -1,0 +1,129 @@
+/* Сплит-экран авторизации: промо слева, карточка справа.
+   На <1024px — одна колонка: сначала компактное промо, потом карточка. */
+
+.page {
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 56px 24px 96px;
+  min-height: calc(100dvh - var(--header-h));
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 460px;
+  gap: 64px;
+  align-items: start;
+}
+
+/* --- Промо слева --- */
+.promo {
+  padding-top: 48px;
+}
+.eyebrow {
+  margin: 0 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-hover);
+}
+.title {
+  margin: 0;
+  font-size: clamp(40px, 5.2vw, 72px);
+  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.sub {
+  margin: 20px 0 0;
+  max-width: 460px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 32px 0 0;
+}
+.stats {
+  display: flex;
+  gap: 48px;
+  margin: 24px 0 0;
+}
+.stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.stats dt {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.stats dd {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* --- Карточка справа --- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+  padding: 20px;
+}
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.cardEyebrow {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cardTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+.card .divider {
+  margin: 16px 0;
+}
+
+/* --- Назад на маркетплейс --- */
+.back {
+  position: absolute;
+  left: 24px;
+  bottom: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.back:hover {
+  color: var(--text);
+}
+
+/* --- Адаптив: на мобильных промо-панель скрыта полностью,
+   остаётся только карточка с формой (так задумано) --- */
+@media (max-width: 1023px) {
+  .page {
+    padding: 32px 16px 88px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .promo {
+    display: none;
+  }
+}

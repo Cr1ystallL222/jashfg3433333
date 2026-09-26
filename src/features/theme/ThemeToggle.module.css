@@ -1,0 +1,70 @@
+/* Строка-переключатель темы: иконка + подпись + свитч. */
+
+.row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 14px;
+  background: none;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 500;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.row:hover {
+  background: var(--surface);
+}
+.tile {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--border-soft);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Свитч 48×28: трек + бегающая ручка */
+.track {
+  margin-left: auto;
+  flex-shrink: 0;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 3px;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+.trackOn {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.knob {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease;
+}
+.trackOn .knob {
+  /* Ход ручки: ширина − ручка − паддинги (48 − 20 − 6 − 2 бордер) */
+  transform: translateX(20px);
+}

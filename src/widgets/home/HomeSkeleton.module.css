@@ -1,0 +1,255 @@
+/**
+ * Скелетон главной по элементам (см. HomeSkeleton.tsx).
+ * База `.sk` — пульсирующий серый, дальше только формы и раскладка,
+ * повторяющие HomeScreen: тулбар, герой 420px, сайдбар 380px.
+ */
+
+.page {
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 20px 24px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.sk {
+  display: block;
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: homeShimmer 1.2s infinite;
+}
+@keyframes homeShimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* --- Тулбар --- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pill {
+  width: 72px;
+  height: 36px;
+  border-radius: 999px;
+}
+.toolbarGap {
+  flex: 1;
+}
+.pillWide {
+  width: 120px;
+  height: 36px;
+  border-radius: 999px;
+}
+
+/* --- Главная сетка --- */
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 28px;
+  align-items: start;
+}
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+
+/* --- Герой --- */
+.hero {
+  position: relative;
+  height: 420px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.heroTitle {
+  position: absolute;
+  left: 28px;
+  bottom: 120px;
+  width: min(420px, 60%);
+  height: 22px;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+.heroPlaque {
+  position: absolute;
+  left: 28px;
+  bottom: 24px;
+  display: flex;
+  width: 420px;
+  max-width: calc(100% - 56px);
+  padding: 14px 18px;
+  gap: 18px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.heroPlaque > span {
+  flex: 1;
+  height: 30px;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+.heroThumbs {
+  position: absolute;
+  right: 28px;
+  bottom: 24px;
+  display: flex;
+  gap: 10px;
+}
+.heroThumbs > span {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+/* --- Заголовки секций --- */
+.secHead {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.secTitle {
+  width: 220px;
+  height: 22px;
+  border-radius: 6px;
+}
+.secSub {
+  width: 160px;
+  height: 13px;
+  border-radius: 6px;
+}
+
+/* --- Карточки токенов --- */
+.tokensGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.tokenCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+.tokenIcon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.tokenMeta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tokenLine {
+  height: 14px;
+  border-radius: 4px;
+}
+.tokenLineShort {
+  width: 60%;
+  height: 13px;
+  border-radius: 4px;
+}
+
+/* --- Избранное --- */
+.featuredGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.featCard {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  overflow: hidden;
+}
+.featBanner {
+  height: 110px;
+  border-radius: 0;
+}
+.featMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+}
+
+/* --- Сайдбар рейтингов --- */
+.side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rankHead {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.rankTab {
+  width: 96px;
+  height: 32px;
+  border-radius: 999px;
+}
+.rankRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 4px;
+}
+.rankAva {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.rankLine {
+  flex: 1;
+  min-width: 0;
+  height: 14px;
+  border-radius: 4px;
+}
+.rankNum {
+  width: 56px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+
+@media (max-width: 1200px) {
+  .main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tokensGrid,
+  .featuredGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .page {
+    padding: 12px 16px 40px;
+    gap: 20px;
+  }
+  .hero {
+    height: 320px;
+  }
+  .heroThumbs {
+    display: none;
+  }
+}

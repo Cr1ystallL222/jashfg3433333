@@ -1,0 +1,54 @@
+/**
+ * Стили кнопки.
+ * Высота 48–56px, радиус 12px — как инпуты и модалка оригинала.
+ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: var(--radius-m);
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: var(--accent);
+  color: #fff;
+}
+.primary:not(:disabled):hover {
+  background: var(--accent-hover);
+}
+
+.ghost {
+  background: transparent;
+  border-color: var(--border-soft);
+  color: var(--text);
+}
+.ghost:hover {
+  border-color: var(--muted);
+}
+
+.dark {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.dark:hover {
+  filter: brightness(1.15);
+}
+
+.full {
+  width: 100%;
+}

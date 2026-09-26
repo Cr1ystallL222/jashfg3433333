@@ -1,0 +1,67 @@
+/**
+ * Раскладка новой главной (см. HomeScreen.tsx).
+ * Широкая (до 1760px): оригинал живёт почти на всю ширину экрана.
+ */
+.page {
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 20px 24px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 28px;
+  align-items: start;
+}
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  min-width: 0;
+}
+/* Правая колонка рейтингов липнет под шапкой */
+.side {
+  position: sticky;
+  top: calc(var(--header-h) + 16px);
+  min-width: 0;
+}
+.secTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.secSub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.featuredGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+@media (max-width: 1200px) {
+  .main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side {
+    position: static;
+  }
+  .featuredGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .page {
+    padding: 12px 16px 40px;
+    gap: 20px;
+  }
+  .feed {
+    gap: 28px;
+  }
+}

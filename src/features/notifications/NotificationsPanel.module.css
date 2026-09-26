@@ -1,0 +1,262 @@
+/**
+ * Шторка уведомлений — drawer как мобильное меню (бургер).
+ *
+ * - Панель на ВСЮ ширину экрана, выезжает СПРАВА за 500ms
+ *   (колокол справа — уезжает туда же, откуда вылезла).
+ * - Фон — простое затемнение БЕЗ блюра. Закрытие: крест, клик по фону,
+ *   Escape и СВАЙП ВПРАВО. Размонтирование — после анимации выхода.
+ * - EXIT_MS в tsx (500мс) = длительности transition здесь.
+ */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120000;
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.backdropShow {
+  opacity: 1;
+}
+.panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--bg);
+  transform: translateX(105%);
+  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+  /* Подсказка браузеру: анимация transform — на GPU */
+  will-change: transform;
+}
+.panelOpen {
+  transform: none;
+}
+
+/* --- ПК: та же анимация справа, но боковая панель, а не весь экран --- */
+@media (min-width: 1024px) {
+  .panel {
+    left: auto;
+    width: 480px;
+    max-width: min(480px, 92vw);
+    border-left: 1px solid var(--border);
+    box-shadow: -16px 0 48px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* --- Шапка: крест слева, заголовок по центру --- */
+.head {
+  display: grid;
+  grid-template-columns: 40px 1fr 40px;
+  align-items: center;
+  padding: 14px 12px 10px;
+}
+.close {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.close:hover {
+  background: var(--surface-2);
+}
+.title {
+  margin: 0;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* --- Табы: сегмент All/Price/Activity --- */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 2px 16px 0;
+  padding: 4px;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  overflow-x: auto;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tab:hover {
+  color: var(--text);
+}
+.tab.active {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* --- Контент --- */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.item {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.itemIcon {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(71, 187, 100, 0.15);
+  color: var(--success);
+}
+/* Системное (welcome) — акцент вместо зелени */
+.itemIconWelcome {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+/* Блокировка — красная плашка (срочно видно) */
+.itemIconDanger {
+  background: rgba(226, 71, 86, 0.15);
+  color: var(--danger);
+}
+/* Степени кастомных уведомлений (цвета — из токенов) */
+.itemIconInfo {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+.itemIconSuccess {
+  background: rgba(71, 187, 100, 0.15);
+  color: var(--success);
+}
+.itemIconAttention {
+  background: rgba(255, 204, 0, 0.15);
+  color: var(--warning);
+}
+.itemIconError {
+  background: rgba(226, 71, 86, 0.15);
+  color: var(--danger);
+}
+.itemIconWarning {
+  background: rgba(249, 115, 22, 0.15);
+  color: var(--warn-orange);
+}
+.itemMeta {
+  flex: 1;
+  min-width: 0;
+}
+.itemTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.itemText {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.itemDate {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* --- Пусто: колокол с крестом по центру --- */
+.empty {
+  height: 100%;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  padding-bottom: 60px;
+}
+.emptyIcon {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.emptyBadge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  color: var(--muted);
+}
+.emptyTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.emptyHint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}

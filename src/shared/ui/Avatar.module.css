@@ -1,0 +1,25 @@
+.skeleton {
+  display: inline-block;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #1e1e22 25%, #2a2a2e 50%, #1e1e22 75%);
+  background-size: 200% 100%;
+  animation: avatarShimmer 0.9s infinite;
+}
+.img {
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+@keyframes avatarShimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+:global(html.light) .skeleton {
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+  background-size: 200% 100%;
+}

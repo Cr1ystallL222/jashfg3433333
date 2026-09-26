@@ -1,0 +1,68 @@
+/* Общие стили auth-форм (login/register) + компонента Field. */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Поле с подписью сверху (стиль макета) */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fieldLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+.fieldHint {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.fieldError {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--danger);
+}
+
+/* Шкала силы пароля */
+.strength {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.bars {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.bars span {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  transition: background 0.3s;
+}
+
+/* Переключатель «нет аккаунта / уже есть» */
+.switch {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  margin: 4px 0 0;
+}
+.switch a {
+  color: var(--accent-hover);
+  font-weight: 600;
+}
+
+/* Inline-успех (демо без бэкенда) */
+.success {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  padding: 16px;
+  text-align: center;
+}

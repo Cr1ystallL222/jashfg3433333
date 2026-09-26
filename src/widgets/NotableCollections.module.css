@@ -1,0 +1,26 @@
+.section {
+  padding: 20px 0 40px;
+}
+.more {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-hover);
+}
+.more:hover {
+  text-decoration: underline;
+}
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

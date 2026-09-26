@@ -1,0 +1,393 @@
+/* Страница поддержки: hero-заголовок, форма + сайд-панель. */
+
+.eyebrow {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-hover);
+}
+.title {
+  margin: 0;
+  font-size: clamp(32px, 4.5vw, 52px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.sub {
+  margin: 12px 0 0;
+  max-width: 560px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Две колонки: форма шире, сайд уже. На мобильных — одна. */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin-top: 28px;
+  align-items: start;
+}
+@media (min-width: 1000px) {
+  .layout {
+    grid-template-columns: 1.5fr 1fr;
+  }
+}
+
+/* Карточка формы */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 30%), var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+  padding: 28px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* Подпись слева + счётчик справа */
+.fieldTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.counter {
+  font-size: 12px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.counterHot {
+  font-size: 12px;
+  color: var(--danger);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fieldError {
+  font-size: 12px;
+  color: var(--danger);
+}
+.textarea {
+  width: 100%;
+  min-height: 168px;
+  resize: none;
+  border-radius: var(--radius-m);
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.6;
+  font-family: inherit;
+  padding: 14px;
+  outline: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+.textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(7, 134, 255, 0.18);
+}
+.textarea::placeholder {
+  color: var(--faint);
+}
+.sendBtn {
+  height: 52px;
+  font-size: 15px;
+}
+.backLink {
+  font-size: 14px;
+  color: var(--muted);
+}
+.backLink:hover {
+  color: var(--text);
+}
+
+/* Сайд-панель */
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.asideCard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 24px;
+}
+.asideTitle {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.steps {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.steps li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.stepNum {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.stepTitle {
+  margin: 2px 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.stepText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.tipCard {
+  display: flex;
+  gap: 14px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(7, 134, 255, 0.35);
+  border-radius: 16px;
+  padding: 18px;
+}
+.tipIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(7, 134, 255, 0.2);
+  color: var(--accent-hover);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.tipTitle {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.tipText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.faqLink {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-hover);
+  padding: 0 4px;
+}
+.faqLink:hover {
+  text-decoration: underline;
+}
+
+/* Гость и успех — центрированные карточки (как в профиле) */
+.guest,
+.sent {
+  max-width: 480px;
+  margin: 0 auto;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  padding: 40px 24px;
+}
+.guestTitle,
+.sent h1 {
+  margin: 0;
+  font-size: 24px;
+}
+.guestText,
+.sent p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.guestRow {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.guestLogin,
+.guestRegister {
+  flex: 1;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.guestLogin {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.guestRegister {
+  background: var(--accent);
+  color: #fff;
+}
+.sentIcon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: rgba(71, 187, 100, 0.15);
+  color: var(--success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sent .backLink {
+  display: inline-block;
+  margin-top: 16px;
+}
+
+.skeleton {
+  border-radius: var(--radius-l);
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Мои обращения: тикеты юзера с ответами менеджера */
+.tickets {
+  margin-top: 40px;
+}
+.ticketsTitle {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.ticketsSub {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.ticketsEmpty {
+  font-size: 14px;
+  color: var(--muted);
+}
+.ticketList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ticket {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+.ticketHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ticketSubject {
+  margin: 0;
+  flex: 1;
+  min-width: 200px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.ticketId {
+  font-size: 12px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+/* Статус-пилюля: новое / есть ответ / закрыто */
+.status {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.statusOpen {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.statusAnswered {
+  background: rgba(71, 187, 100, 0.15);
+  color: var(--success);
+}
+.statusClosed {
+  border: 1px solid var(--border-soft);
+  color: var(--faint);
+}
+.ticketMsg {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ticketDate {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--faint);
+}
+/* Ответ менеджера (прилетает из Telegram реплаем админа) */
+.reply {
+  margin-top: 12px;
+  padding: 10px 0 2px 12px;
+  border-left: 2px solid var(--success);
+}
+.replyLabel {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--success);
+}
+.replyText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.replyDate {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--faint);
+}

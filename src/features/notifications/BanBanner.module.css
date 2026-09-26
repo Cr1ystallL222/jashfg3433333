@@ -1,0 +1,46 @@
+/**
+ * Полоса блокировки: красная, липкая под шапкой, на всю ширину.
+ */
+
+.bar {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 90;
+  /* Глухой фон: прилипшая плашка не должна просвечивать контент */
+  background: #2a1215;
+  border-bottom: 1px solid rgba(226, 71, 86, 0.45);
+  color: var(--danger);
+}
+:global(html.light) .bar {
+  background: #fdecec;
+}
+.inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 9px;
+  padding-bottom: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.link {
+  flex-shrink: 0;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link:hover {
+  color: var(--danger);
+}
+@media (max-width: 640px) {
+  .text {
+    white-space: normal;
+  }
+}

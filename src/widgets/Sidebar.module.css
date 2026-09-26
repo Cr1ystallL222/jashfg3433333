@@ -1,0 +1,207 @@
+/**
+ * Стили десктопного сайдбара (см. комментарий в Sidebar.tsx).
+ *
+ * Вид — тонкая рейка как в оригинале: мелкие иконки без плиток,
+ * приглушённый цвет, плотный вертикальный ритм.
+ *
+ * Механика раскрытия:
+ * - `.sidebar` — fixed слева на всю высоту, ширина только var(--sidebar-w).
+ * - `:hover` — ширина var(--sidebar-w-open), transition width 300ms.
+ * - `.label` — opacity 0 → 1 при ховере (аналог group-hover:opacity-100).
+ * - Всё, что шире рейки, режется (overflow hidden + nowrap).
+ */
+
+.sidebar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--sidebar-w);
+    z-index: 150; /* выше шапки (100), ниже мобайл-меню (200) и модалок */
+    padding: 12px 0 10px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    transition:
+      width 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  .sidebar::-webkit-scrollbar {
+    display: none;
+  }
+  /* То самое «разворачивается при наведении курсора» */
+  .sidebar:hover {
+    width: var(--sidebar-w-open);
+    box-shadow: 24px 0 64px rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* Лого-знак. Позиция ФИКСИРОВАНА в обоих состояниях (flex-start +
+   постоянный padding) — никаких переключений центрирования, иначе знак
+   прыгал бы в момент раскрытия. Подпись ноль-ширины и gap после неё
+   невидимы, знак стоит на месте всю анимацию.
+   Цифры подобраны под колонку пунктов: центр знака (19+15=34) совпадает
+   с центром кружков иконок (14+20=34), а текст (19+30+17=66) встаёт
+   почти вровень с подписями пунктов (68). */
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 2px 12px 14px 10px;
+}
+.logoMark {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.logo .label {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Строка иконки. АНТИ-ДЁРГАНИЕ: кружок зафиксирован навсегда —
+   flex-start + постоянные margin/padding (кружок 40px стоит на x=14
+   и в рейке, и в раскрытом виде). При раскрытии двигаются ТОЛЬКО ширина
+   сайдбара и подпись (max-width/opacity) — мгновенных переключений
+   justify/gap/margin/padding НЕТ, поэтому прыгать нечему.
+   Ноль-ширина подписи и gap после неё невидимы и ни на что не влияют. */
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  margin: var(--sidebar-item-margin);
+  padding: var(--sidebar-item-pad);
+  border-radius: 999px; /* капсула для ховер/актив-пилюли */
+  color: var(--sidebar-text, #fff);
+  font-size: 14px;
+  font-weight: var(--sidebar-weight, 400);
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+.item:hover {
+  color: var(--text);
+}
+/* Ховер — такой же кружок, как у активного (единый язык подсветки) */
+.item:hover .pic {
+  background: var(--surface-2);
+}
+/* Активный пункт:
+   - рейка свёрнута: тёмный круг вокруг иконки;
+   - рейка раскрыта: тёмная пилюля на всю ширину строки (кружок
+     при этом растворяется — двойной фон не нужен).
+   Цвета через переменные --sidebar-active-*, чтобы светлая тема имела контраст. */
+.active {
+  color: var(--text);
+}
+.active .pic {
+  background: var(--sidebar-active-icon-bg);
+  color: var(--sidebar-active-icon-color);
+}
+.sidebar:hover .active {
+  background: var(--sidebar-active-bg);
+}
+.sidebar:hover .active .pic {
+  background: transparent;
+}
+/* Ховер по строке в раскрытом виде — более светлая пилюля-подсказка */
+.sidebar:hover .item:hover {
+  background: var(--surface);
+}
+.sidebar:hover .item:hover .pic {
+  background: transparent;
+}
+
+/* Круглая подложка 40px: у неактивных прозрачная (держит ритм),
+   у активного и при ховере — тёмная */
+.pic {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease;
+}
+
+/* Подпись: в свёрнутом виде схлопнута в ноль (max-width: 0), чтобы
+   невидимый текст не занимал место во flex-ряду и не толкал иконку
+   влево — именно из-за этого края иконок подрезались слева.
+   При раскрытии — проявляется (аналог group-hover:opacity-100). */
+.label {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition:
+    opacity 0.18s ease,
+    max-width 0.25s ease;
+}
+.sidebar:hover .label {
+  max-width: 200px;
+  opacity: 1;
+  transition-delay: 0.06s; /* текст догоняет расширение */
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 8px 18px;
+}
+
+/* Кнопка темы в рейке: те же строки, что пункты, плюс сброс дефолтов кнопки */
+.themeBtn {
+  width: 100%;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+
+/* Низ рейки прижат к низу экрана */
+.bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 2px;
+}
+
+/* Затемнение страницы при раскрытой рейке (только ПК, без блюра) */
+.backdrop {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0 0 0 var(--sidebar-w);
+    background: rgba(0, 0, 0, 0.52);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 140; /* под рейкой (150), над контентом */
+  }
+  .sidebar:hover + .backdrop {
+    opacity: 1;
+  }
+}

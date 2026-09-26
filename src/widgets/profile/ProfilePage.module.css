@@ -1,0 +1,325 @@
+/* Страница профиля — тёмные карточки по скриншоту оригинала. */
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.title {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.sub {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+.headActions {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.withdrawBtn,
+.depositBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.withdrawBtn {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.withdrawBtn:hover {
+  filter: brightness(1.15);
+}
+.depositBtn {
+  background: var(--accent);
+  color: #fff;
+}
+.depositBtn:hover {
+  background: var(--accent-hover);
+}
+
+/* Карточки */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  padding: 20px;
+}
+.cardTitle {
+  margin: 6px 0 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+.cardDivider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 16px -20px;
+}
+.miniLabel {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.miniHint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+/* Моно-цифры баланса/кода (табличные цифры не прыгают) */
+.monoBig {
+  margin: 8px 0 0;
+  font-size: 32px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* Баланс | код клиента */
+.balanceCard {
+  display: grid;
+  grid-template-columns: 1fr;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+}
+.balanceHalf {
+  padding: 20px;
+}
+.balanceHalf + .balanceHalf {
+  border-top: 1px solid var(--border);
+}
+@media (min-width: 768px) {
+  .balanceCard {
+    grid-template-columns: 1fr 1fr;
+  }
+  .balanceHalf + .balanceHalf {
+    border-top: none;
+    border-left: 1px solid var(--border);
+  }
+}
+
+/* Промокод */
+.promoRow {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.promoRow > div {
+  min-width: 200px;
+}
+.promoError {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--danger);
+}
+/* Вертикальный ритм между блоками страницы */
+.block {
+  margin-top: 16px;
+}
+
+/* Статы */
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+@media (min-width: 768px) {
+  .statsGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.statCard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  padding: 16px;
+}
+.statIcon {
+  display: inline-flex;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.statLabel {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+.statValue {
+  margin: 6px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Панели операций/транзакций */
+.panels {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+@media (min-width: 900px) {
+  .panels {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.panelHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.moreLink {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  padding-top: 2px;
+}
+.moreLink:hover {
+  color: var(--text);
+}
+.empty {
+  margin: 16px 0 0;
+  padding: 20px 4px 4px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+}
+.txList {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+.txRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.txRow:last-child {
+  border-bottom: none;
+}
+.txMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.txMeta strong {
+  font-size: 14px;
+}
+.txMeta span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.opCode {
+  color: var(--muted);
+  font-weight: 500;
+}
+.txPlus,
+.txMinus {
+  margin-left: auto;
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.txPlus {
+  color: var(--success);
+}
+.txMinus {
+  color: var(--danger);
+}
+
+/* Гость без сессии */
+.guest {
+  max-width: 480px;
+  margin: 0 auto;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  padding: 40px 24px;
+}
+.guestTitle {
+  margin: 0;
+  font-size: 24px;
+}
+.guestText {
+  color: var(--muted);
+  font-size: 14px;
+}
+.guestRow {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.guestLogin,
+.guestRegister {
+  flex: 1;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.guestLogin {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.guestRegister {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Скелетоны загрузки */
+.skeleton {
+  border-radius: var(--radius-l);
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}

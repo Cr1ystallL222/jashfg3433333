@@ -1,0 +1,100 @@
+/**
+ * Глобальные стили.
+ *
+ * - Импортируется ОДИН раз в `src/app/layout.tsx`.
+ * - Сначала токены, затем reset, затем утилиты.
+ * - Компонентные стили живут рядом с компонентами (CSS Modules),
+ *   сюда — только truly-глобальное.
+ */
+
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  /* Режем любой горизонтальный скролл от широких таблиц/сеток —
+     иначе на узких экранах страницу можно увести вбок и fixed-рейка
+     визуально «уедет» вместе с вьюпортом на тач-устройствах */
+  overflow-x: clip;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* Убираем системный крестик у search-инпутов */
+input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* Тонкий тёмный скроллбар */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--surface-2);
+  border-radius: 8px;
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Доступность: видимый фокус */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Контейнер страницы — единый для всех разделов */
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding: 0 24px;
+  }
+}
+
+/* Сдвиг всего приложения на ширину свёрнутой десктопной плашки.
+   Раскрытый сайдбар ложится поверх (fixed + z-index), сдвигать
+   контент под него не нужно — как в оригинале. */
+@media (min-width: 1024px) {
+  .app-shell {
+    padding-left: var(--sidebar-w);
+  }
+}

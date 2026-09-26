@@ -1,0 +1,702 @@
+/**
+ * Страница настроек: сайдбар разделов + контент (как в оригинале).
+ *
+ * Секция выбирается query `?section=` (дефолт — security, как на скрине).
+ * Рабочие разделы: Profile (данные), Notifications (тоглы), Customize
+ * (тема + язык), Security (выход на всех устройствах). Остальные кошельки /
+ * верификация / дев — честные заглушки «скоро».
+ */
+.layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 32px;
+  padding-top: 28px;
+  padding-bottom: 56px;
+  align-items: start;
+}
+
+/* --- Сайдбар --- */
+.sideTitle {
+  margin: 0 0 8px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.sideNav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sideLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.sideLink:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.sideLink.active {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.sideLink svg {
+  flex-shrink: 0;
+}
+/* Тап по табу не оставляет синий фокус-квадрат (глобальный :focus-visible) */
+.sideLink:focus-visible {
+  outline: none;
+}
+.sideLink {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* --- Контент --- */
+.content {
+  min-width: 0;
+  max-width: 700px;
+}
+.content h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+.lead {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.block {
+  margin-top: 28px;
+}
+.blockTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.blockText {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 560px;
+}
+
+/* Пилюля-кнопка как в оригинале */
+.pillBtn {
+  margin-top: 16px;
+  height: 40px;
+  padding: 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pillBtn:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.pillBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.inlineError {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--danger);
+}
+.inlineOk {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--success);
+}
+
+/* --- Edit Profile (как в оригинале) --- */
+.pfBanner {
+  height: 110px;
+  border-radius: 16px 16px 0 0;
+  background:
+    radial-gradient(120% 160% at 15% 20%, rgba(64, 224, 208, 0.9) 0%, transparent 45%),
+    radial-gradient(120% 160% at 85% 15%, rgba(7, 134, 255, 0.9) 0%, transparent 50%),
+    radial-gradient(140% 160% at 60% 90%, rgba(71, 187, 100, 0.75) 0%, transparent 55%),
+    linear-gradient(120deg, #0b3b5e 0%, #104a3a 55%, #0b2a5e 100%);
+}
+.pfAvatar {
+  width: 76px;
+  height: 76px;
+  margin: -34px 0 0 20px;
+  border-radius: 50%;
+  border: 3px solid var(--bg);
+  overflow: hidden;
+  display: inline-flex;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.pfAvatar:hover :global(.pixelAvatarPencil) {
+  opacity: 1 !important;
+}
+.pfAvatar:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.pfAvatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* Баннер-кнопка (оверлей ручки + кастомная картинка) */
+.bannerBtn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  background: transparent;
+}
+.bannerBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.bannerImg {
+  width: 100%;
+  height: 182px;
+  object-fit: cover;
+  display: block;
+}
+.bannerPencil {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.bannerBtn:hover .bannerPencil {
+  opacity: 1;
+}
+.mediaActions {
+  display: flex;
+  gap: 12px;
+  margin: 10px 0 0 20px;
+}
+.linkBtn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+.linkBtn:hover {
+  color: var(--text);
+}
+.pfTitle {
+  margin: 12px 0 0 !important;
+}
+.pfField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+}
+.pfLabel {
+  font-size: 14px;
+  font-weight: 700;
+}
+.pfHint {
+  font-size: 13px;
+  color: var(--muted);
+}
+.pfTextarea {
+  width: 100%;
+  min-height: 88px;
+  resize: none;
+  border-radius: var(--radius-m);
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+  font-family: inherit;
+  padding: 12px 14px;
+  outline: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.pfTextarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(7, 134, 255, 0.18);
+}
+.pfTextarea::placeholder {
+  color: var(--faint);
+}
+/* Email только чтением (замаскирован, как в оригинале) */
+.pfEmail {
+  border-radius: var(--radius-m);
+  border: 1px solid var(--input-border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 14px;
+  padding: 12px 14px;
+  font-variant-numeric: tabular-nums;
+}
+/* Соцсети: строка X + disabled-кнопка (подключение — позже) */
+.socialRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  border-radius: var(--radius-m);
+  padding: 10px 10px 10px 14px;
+}
+.socialRow .pillBtn {
+  margin-top: 0;
+}
+.socialName {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.xIcon {
+  font-size: 16px;
+  color: var(--text);
+}
+.fieldError {
+  font-size: 12px;
+  color: var(--danger);
+}
+.sendBtn {
+  height: 52px;
+  font-size: 15px;
+  margin-top: 24px;
+}
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #1a1c1e;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+  animation: toastIn 0.2s ease-out;
+}
+.toast :last-child {
+  color: #22c55e;
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+:global(html.light) .toast {
+  background: #ffffff;
+  color: var(--text);
+  border-color: var(--border);
+}
+
+
+/* --- Строки данных профиля --- */
+.rows {
+  margin-top: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+}
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+.rowLabel {
+  font-size: 13px;
+  color: var(--muted);
+}
+.rowValue {
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.profileLink {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-hover);
+}
+.profileLink:hover {
+  text-decoration: underline;
+}
+
+/* --- Тумблеры уведомлений --- */
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 0;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.switch:last-child {
+  border-bottom: none;
+}
+.switchMeta {
+  flex: 1;
+  min-width: 0;
+}
+.switchTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.switchDesc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.switchRight {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.switchState {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.track {
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease;
+}
+.trackOn {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.knob {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translateX(0);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.trackOn .knob {
+  transform: translateX(20px);
+}
+
+/* --- Язык сеткой как в оригинале --- */
+.langGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.langBtn {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.langBtn:hover {
+  border-color: var(--muted);
+}
+.langBtnActive {
+  border-color: var(--accent);
+  color: var(--accent-hover);
+  font-weight: 600;
+}
+.langCurrent {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.customRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.customRow:last-child {
+  border-bottom: none;
+}
+.customLabel {
+  font-size: 14px;
+  font-weight: 600;
+}
+.themeFull {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+/* Сдвиг влево — только строке тумблера, линия остаётся симметричной */
+.themeFull > button {
+  margin-left: -5px;
+}
+.accentRow {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.accentDotBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  background-clip: padding-box;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.accentDotBtn:hover {
+  transform: scale(1.08);
+}
+.accentDotActive {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px currentColor;
+  color: inherit;
+}
+/* Кастом — белая пилюля с палитрой-иконкой (а не толстый радужный бублик) */
+.accentCustom {
+  position: relative;
+  background: var(--surface);
+  border-color: var(--border) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.accentCustomIcon {
+  width: 20px;
+  height: 20px;
+  display: block;
+  pointer-events: none;
+}
+.accentColorInput {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* --- Заглушка неготовых разделов --- */
+.soon {
+  margin-top: 24px;
+  padding: 32px 24px;
+  text-align: center;
+  border: 1px dashed var(--border-soft);
+  border-radius: 16px;
+  color: var(--muted);
+}
+.soonIcon {
+  display: inline-flex;
+  margin-bottom: 12px;
+  color: var(--faint);
+}
+.soonTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.soonText {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
+/* --- Гость --- */
+.guest {
+  max-width: 480px;
+  margin: 64px auto;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  padding: 40px 24px;
+}
+.guestTitle {
+  margin: 0;
+  font-size: 24px;
+}
+.guestText {
+  color: var(--muted);
+  font-size: 14px;
+}
+.guestRow {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.guestLogin,
+.guestRegister {
+  flex: 1;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.guestLogin {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.guestRegister {
+  background: var(--accent);
+  color: #fff;
+}
+
+.skeleton {
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* --- Мобайл: разделы сеткой 2 колонки сверху (все видны без скролла) --- */
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  /* Иначе ленту табов распирает шире экрана (grid-элементы не ужимаются сами) */
+  .layout > * {
+    min-width: 0;
+  }
+  .sideNav {
+    max-width: 100%;
+  }
+  .content h1 {
+    font-size: 24px;
+  }
+  .sideTitle {
+    display: block;
+    margin-bottom: 12px;
+    padding-left: 2px;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .sideNav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 100%;
+    overflow: visible;
+    padding: 0;
+    margin: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .sideNav::-webkit-scrollbar {
+    display: none;
+  }
+  .sideLink {
+    white-space: nowrap;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sideLink.active {
+    border-color: var(--border-soft);
+  }
+}

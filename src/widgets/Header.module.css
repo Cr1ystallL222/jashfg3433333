@@ -1,0 +1,515 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-h);
+  background: color-mix(in srgb, #141415 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+/* Liquid Glass выключен админом (data-glass): глухая плашка без блюра.
+   Селектор глобальный — действует на всех пользователей сразу. */
+:global(html[data-glass="off"]) .header {
+  background: #141415;
+  backdrop-filter: none;
+}
+:global(html.light) .header {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+}
+:global(html.light[data-glass="off"]) .header {
+  background: var(--bg);
+}
+.inner {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.burger {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.search {
+  display: none;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  background: var(--search-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  height: 40px;
+  padding: 0 8px 0 12px;
+  max-width: 360px;
+  margin-left: auto;
+  transition: border-color 0.15s ease;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--text);
+}
+/* Текст-заглушка "Search OpenSea" вместо инпута — клик открывает плашку.
+   Яркий, но не чисто белый (var(--text-soft)), полужирный — как в оригинале */
+.searchText {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.search:hover {
+  border-color: var(--border-soft);
+  background: var(--surface-2);
+}
+.searchIcon {
+  color: var(--text);
+  display: inline-flex;
+  flex-shrink: 0;
+}
+/* Клавиша-подсказка `/` справа (фокус в поиск) — отдельная коробочка как в оригинале */
+.kbd {
+  flex-shrink: 0;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  background: var(--search-bg);
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+}
+.right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+/* Мобайл: одна компактная кнопка; десктоп-пара скрыта */
+.mobileAuth {
+  display: flex;
+}
+.desktopAuth {
+  display: none;
+}
+/* Кнопки топбара: явно фиксируем метрики селектором (0,2,0) — он бьёт
+   одиночный класс `.btn` из Button.module.css при ЛЮБОМ порядке склейки
+   CSS-чанков, поэтому «Войти» и «Регистрация» всегда одной высоты */
+.desktopAuth .authLink,
+.mobileAuth .authLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 38px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lang {
+  display: none;
+}
+
+/* Чип залогиненного: аватар-буква + логин + выход. Высота под кнопки (38px). */
+.chip {  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 4px 4px 4px 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  max-width: 200px;
+}
+.chipAvatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.chipName {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chipLogout {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.chipLogout:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* Мобайл: иконка поиска рядом с Login (на десктопе скрыта — там поле) */
+.mobileSearch {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  padding: 0;
+}
+@media (max-width: 1023px) {
+  .inner {
+    gap: 4px;
+  }
+  .right {
+    gap: 6px;
+  }
+  .mobileSearch {
+    width: 36px;
+  }
+}
+
+/* Залогинен, мобайл: компактный ряд иконок (уведомления/профиль) */
+.desktopUser {
+  display: none;
+}
+.mobileUser {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Обёртка аватара: якорь для выпадашки (одна на ПК и мобайл) */
+.userWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+/* Кнопка-аватар как на скрине: кружок из Settings/Profile + стрелка,
+   слева тонкий разделитель. Ховер — тёмная пилюля, открытая — тоже. */
+.avatarBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 2px;
+  padding: 5px 8px 5px 12px;
+  border: none;
+  border-left: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.avatarBtn:hover,
+.avatarBtn[aria-expanded="true"] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+/* Стрелка: вниз → вверх с анимацией при открытии */
+.chev {
+  display: inline-flex;
+  transition: transform 0.25s ease;
+}
+.chevOpen {
+  transform: rotate(180deg);
+}
+/* Выпадашка аватара как на скрине оригинала: тёмный фон страницы,
+   почти прямые углы, разделители от края до края */
+.avatarMenu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 200;
+  min-width: 220px;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-card);
+  transform-origin: top right;
+  animation: avatarMenuIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes avatarMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.menuDivider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0;
+}
+/* Шапка: аватар + логин + email — фон #17181a как было */
+.menuHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 0;
+  color: var(--text);
+  text-decoration: none;
+  background: #17181a;
+}
+.menuHead:hover {
+  background: #1e1f22;
+}
+/* Светлая тема: шапка — светло-серая, а не чёрная #17181a */
+:global(html.light) .menuHead {
+  background: var(--surface);
+}
+:global(html.light) .menuHead:hover {
+  background: var(--surface-2);
+}
+.menuHeadMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.menuName {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.menuSub {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.menuHeadChev {
+  margin-left: auto;
+  color: var(--muted);
+  display: inline-flex;
+  flex-shrink: 0;
+}
+/* Строки кошельков: иконка + название/баланс + стрелка */
+.walletRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 0;
+  color: var(--text);
+  text-decoration: none;
+}
+.walletRow:hover {
+  background: var(--surface);
+}
+.walletMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.walletName {
+  font-size: 14px;
+  font-weight: 600;
+}
+.walletBal {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.walletExt {
+  margin-left: auto;
+  color: var(--muted);
+  display: inline-flex;
+}
+.avatarMenuItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.avatarMenuItem:hover {
+  background: var(--surface);
+}
+/* Фикс-колонка иконок: у всех одинаковый бокс 20px, глифы не гуляют.
+   menuIconFix — оптическая дотяжка logout-глифа (дверь+стрелка легче
+   слева) строго к колонке. */
+.menuIcon {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.menuIconFix {
+  transform: translateX(1.5px);
+}
+/* Плюс у Link Wallet — крупнее, как в оригинале */
+.plus {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+}
+/* Выход — красным, как на скрине */
+.danger {
+  color: var(--danger);
+}
+/* Десктопный колокол возле поиска: по умолчанию скрыт (мобайл), включаем на ПК */
+.desktopBell {
+  display: none;
+}
+.iconBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+}
+/* Бейдж непрочитанных на колоколе (синий, как в оригинале) */
+.badge {
+  position: absolute;
+  top: 5px;
+  right: -1px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Бургер: идеально белый на тёмной теме, чёрный на светлой.
+   `:global` — класс light висит на <html> вне модулей, без него
+   CSS-модуль захэширует селектор и правило не сработает. */
+:global(html.light) .burger,
+:global(html.light) .mobileSearch,
+:global(html.light) .iconBtn {
+  color: #000;
+}
+
+@media (min-width: 1024px) {
+  .burger {
+    display: none;
+  }
+  /* Лого переехало в десктопный Sidebar — в шапке не дублируем */
+  .brand {
+    display: none;
+  }
+  .search {
+    display: flex;
+    margin-left: 0;
+  }
+  /* Шапка тянется на всю ширину, а не центрируется контейнером —
+     иначе на широких экранах поиск болтается посередине.
+     Селектор (0,2,0) бьёт одиночный `.container` при любом порядке чанков. */
+  .header .inner {
+    max-width: none;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .right {
+    margin-left: auto;
+  }
+  .lang {
+    display: block;
+  }
+  .mobileAuth {
+    display: none;
+  }
+  .mobileSearch {
+    display: none;
+  }
+  .mobileUser {
+    display: none;
+  }
+  /* Десктопный колокол возле поиска: плашка как поиск, только на ПК */
+  .desktopBell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-right: 4px;
+    background: var(--search-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .desktopBell:hover {
+    border-color: var(--border-soft);
+    background: var(--surface-2);
+  }
+  .desktopUser {
+    display: inline-flex;
+    align-items: center;
+  }
+  .desktopAuth {
+    display: flex;
+    gap: 10px;
+  }
+}

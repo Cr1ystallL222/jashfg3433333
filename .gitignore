@@ -1,0 +1,28 @@
+# Зависимости
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# Env (секреты — только локально, пример лежит в .env.example)
+.env
+.env*.local
+
+# Кеш file_id баннера Telegram-бота (пересоздаётся сам при /start)
+telegram-bot/.banner_cache.json
+# Добавленные через панель админы бота (остаются системные из .env)
+telegram-bot/admins.json
+
+# Файловая БД: сами данные не коммитим (там хеши паролей!),
+# структуру папки держим через data/.gitkeep
+data/*.json
+data/cache/*.json
+
+# ОС / IDE
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

@@ -1,0 +1,474 @@
+/**
+ * Плашка глобального поиска (как в оригинале OpenSea).
+ *
+ * - Выпадающая панель по центру экрана: широкая (~1120px) и невысокая.
+ * - Слева табы All/Collections/Tokens/Items/People, сверху пилюли сетей.
+ * - Пустой запрос = тренды (коллекции + токены со спарклайнами),
+ *   с запросом = живой фильтр по всем типам. Enter — на /collections?q=.
+ */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Центрированный диалог с небольшими полями */
+  padding: 24px 16px;
+  /* Никакого выделения/перетаскивания текста мышкой */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.overlay input {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.overlay img {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+}
+.panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  /* Широкий, но невысокий диалог по центру экрана */
+  width:900px;
+  max-width: 100%;
+  /* Фиксированная высота: плашка не прыгает при вводе/пустой выдаче */
+  height: min(630px, calc(100vh - 48px));
+  max-height: calc(100vh - 48px);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  animation: pop 0.16s ease-out;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- Шапка: крупный инпут как заголовок --- */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 24px 14px;
+  border-bottom: 1px solid var(--border);
+  background: #101011;
+}
+.title {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 23px;
+  font-weight: 400;
+}
+.title::placeholder {
+  color: var(--muted);
+  font-weight: 400;
+  opacity: 1;
+}
+.close {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.close:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* --- Тело: сайдбар + контент --- */
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.side {
+  width: 208px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 12px;
+  border-right: 1px solid var(--border);
+  background: #141415;
+}
+.sideBtn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.sideBtn:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.sideBtn.active {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.sideBtn svg {
+  flex-shrink: 0;
+}
+.content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 18px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: #101011;
+  scrollbar-width: none;
+}
+.content::-webkit-scrollbar {
+  display: none;
+}
+
+/* --- Пилюли сетей --- */
+.chains {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Ряд нельзя сжимать: иначе (overflow внутри flex) браузер обрежет пилюли */
+  flex-shrink: 0;
+  min-height: 44px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0 4px;
+  scrollbar-width: none;
+}
+.chains::-webkit-scrollbar {
+  display: none;
+}
+/* Тёмная пилюля "All" / "More" */
+.pill {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #141415;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pill:hover {
+  color: var(--text);
+  border-color: var(--border-soft);
+}
+.pill.active {
+  background: #1b1d1f;
+  border-color: var(--border-soft);
+  color: var(--text);
+}
+/* Пилюля сети: тёмный овал с цветным значком сети внутри */
+.chainBtn {
+  flex-shrink: 0;
+  height: 36px;
+  width: 56.75px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #141415;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.chainBtn:hover {
+  border-color: var(--border-soft);
+  background: #1b1d1f;
+}
+.chainBtn.active {
+  background: #1b1d1f;
+  border-color: var(--border-soft);
+}
+/* Стрелка у More: крутится при раскрытии ряда */
+.moreChev {
+  display: inline-flex;
+  transition: transform 0.2s ease;
+}
+
+/* --- Секции и карточки --- */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.sectionTitle {
+  font-family: "gtAmericaMono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 15px;
+  font-weight: 530;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  background: #141415;
+  border: 1px solid var(--border);
+  /* Почти квадрат, только слегка скруглённые края — как на макете */
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+.card:hover {
+  border-color: var(--border-soft);
+}
+/* Аватар с мини-бейджем сети в правом нижнем углу (как в оригинале) */
+.avatarWrap {
+  position: relative;
+  flex-shrink: 0;
+  line-height: 0;
+}
+/* Аватар внутри карточки — квадрат со лёгким скруглением (как на макете) */
+.avatarWrap img {
+  border-radius: 8px;
+}
+/* Заливка скелета аватара (первый child), НЕ бейдж сети */
+.avatarWrap > span:first-child {
+  border-radius: 8px;
+  background: #141415 !important;
+  animation: none;
+}
+.chainBadge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  border: 2px solid #101011;
+  background: #141415;
+}
+/* Иконка сети (общая: пилюли + бейдж на аватаре) */
+.chainIcon {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  line-height: 0;
+}
+.chainIconSkel {
+  background: linear-gradient(90deg, #1e1e22 25%, #2a2a2e 50%, #1e1e22 75%);
+  background-size: 200% 100%;
+  animation: chainIconShimmer 0.9s infinite;
+}
+@keyframes chainIconShimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+:global(html.light) .chainIconSkel {
+  background: linear-gradient(90deg, #e4e4e7 25%, #f4f4f5 50%, #e4e4e7 75%);
+  background-size: 200% 100%;
+}
+.cardMeta {
+  flex: 1;
+  min-width: 0;
+}
+.cardName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.verified {
+  flex-shrink: 0;
+  display: inline-flex;
+  color: #3b9bff;
+}
+.cardSub {
+  margin-top: 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.price {
+  color: var(--text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.up {
+  color: var(--success);
+  font-variant-numeric: tabular-nums;
+}
+.down {
+  color: var(--danger);
+  font-variant-numeric: tabular-nums;
+}
+.flat {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.spark {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 32px 16px 230px;
+  text-align: center;
+}
+/* Иконка пустой выдачи: лупа с мини-бейджем (как в оригинале) */
+.emptyIcon {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.emptyBadge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  color: var(--muted);
+}
+.emptyTitle {
+  font-size: 15px;
+  font-weight: 600;
+}
+.emptyHint {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* --- Мобайл: шторка на весь экран, табы горизонтально --- */
+@media (max-width: 760px) {
+  .overlay {
+    padding: 0;
+  }
+  .panel {
+    width: 100%;
+    max-height: 100dvh;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+  }
+  .body {
+    flex-direction: column;
+  }
+  .side {
+    width: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 12px;
+    scrollbar-width: none;
+  }
+  .side::-webkit-scrollbar {
+    display: none;
+  }
+  .sideBtn {
+    width: auto;
+    white-space: nowrap;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Светлая тема: не ломаем заданные тёмные плашки */
+:global(html.light) .head,
+:global(html.light) .content {
+  background: var(--bg);
+}
+:global(html.light) .side {
+  background: var(--surface);
+}
+:global(html.light) .card {
+  background: var(--surface);
+}
+:global(html.light) .avatarWrap > span:first-child {
+  background: var(--surface-2) !important;
+}

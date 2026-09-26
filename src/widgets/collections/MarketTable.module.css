@@ -1,0 +1,648 @@
+/**
+ * Таблица рынка — 1-в-1 как скрин: TOKEN | PRICE | 1H | 1D | 30D | 1D VOL | FDV | LAST 1D
+ * Строки — темные карточки с hover, звезда-избранное, цветные изменения, спарклайн.
+ */
+.tokenRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(140px, 0.9fr) 110px 90px 90px 90px 110px 110px 84px;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 16px;
+  background: #141415;
+  font-size: 13px;
+  overflow: visible;
+  will-change: transform;
+}
+.tokenRow::after {
+  content: "";
+  position: absolute;
+  left: 52px;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: #26272D;
+  pointer-events: none;
+}
+.tokenRow:hover {
+  background: #1B1D1F;
+}
+.headRow {
+  display: grid;
+  grid-template-columns: 32px minmax(140px, 0.9fr) 110px 90px 90px 90px 110px 110px 84px;
+  gap: 4px;
+  padding: 10px 16px;
+  background: #141415;
+  border-bottom: 1px solid #1e1e20;
+  font-family: "gtAmericaMono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #acadae;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.headCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+  font-family: inherit;
+  font-size: 12px;
+  color: inherit;
+}
+.headCell:hover {
+  color: #fff;
+}
+.num {
+  text-align: right;
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.tokenCell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.tokenMeta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.tokenName {
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tokenSymbol {
+  color: #9a9a9e;
+  font-weight: 400;
+  font-size: 12px;
+}
+.up {
+  color: #22c55e;
+}
+.down {
+  color: #ef4444;
+}
+.flat {
+  color: #6a6a6e;
+}
+.sparkWrap {
+  position: relative;
+  width: 84px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  overflow: visible;
+  z-index: 2;
+}
+.sparkSvg {
+  display: block;
+  cursor: crosshair;
+  overflow: visible;
+  touch-action: pan-y;
+  /* широкая зона захвата пальцем/мышью */
+  padding: 8px 0;
+  box-sizing: content-box;
+  margin: -8px 0;
+}
+.sparkTip {
+  position: absolute;
+  z-index: 30;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  background: #1b1d1f;
+  border: 1px solid #2a2a2e;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.25;
+  color: #fff;
+  font-family: "gtAmericaMono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+.sparkTip strong {
+  font-weight: 600;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.sparkTip em {
+  font-style: normal;
+  color: #acadae;
+  font-size: 10px;
+}
+:global(html.light) .sparkTip {
+  background: #fff;
+  border-color: #e5e7eb;
+  color: #111827;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+:global(html.light) .sparkTip em {
+  color: #6b7280;
+}
+.star {
+  background: none;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  padding: 4px;
+  opacity: 0.85;
+}
+.star:hover {
+  opacity: 1;
+}
+.starActive {
+  color: #facc15;
+  opacity: 1;
+}
+.starActive svg {
+  fill: currentColor;
+}
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #1e1e20;
+  background: #141415;
+  flex-wrap: wrap;
+}
+.topTab {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #26272D;
+  background: #141415;
+  color: #969798;
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition:
+    transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+  will-change: transform;
+}
+.topTab:active {
+  transform: scale(0.96);
+}
+.topTabActive {
+  background: #1B1D1F;
+  color: #fff;
+  border-color: #34353C;
+  font-weight: 500;
+}
+.collapseBtn {
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid #26272D;
+  background: #141415;
+  color: #969798;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+  will-change: transform;
+}
+.collapseBtn:active {
+  transform: scale(0.96);
+}
+.collapseBtn:hover {
+  color: #fff;
+  border-color: #34353C;
+}
+.viewToggle {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 8px;
+}
+.iconBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #1e1e20;
+  background: #1a1a1e;
+  color: #9a9a9e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+@media (max-width: 1100px) {
+  .headRow,
+  .tokenRow,
+  .skeletonRow {
+    grid-template-columns: 36px minmax(140px, 1fr) 90px 80px 80px;
+  }
+  .headRow > :nth-child(n + 7),
+  .tokenRow > :nth-child(n + 7),
+  .skeletonRow > :nth-child(n + 7) {
+    display: none;
+  }
+}
+.skeletonRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(140px, 0.9fr) 110px 90px 90px 90px 110px 110px 84px;
+  gap: 4px;
+  padding: 12px 16px;
+  background: #141415;
+  align-items: center;
+}
+.skeletonRow::after {
+  content: "";
+  position: absolute;
+  left: 52px;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: #26272D;
+  pointer-events: none;
+}
+/* Модификаторы строк коллекций (мобильная сетка) — на десктопе без эффекта */
+.collectionHead,
+.collectionRow {
+  display: grid;
+  /* десктоп: + колонка спарклайна Last 7D */
+  grid-template-columns: 32px minmax(140px, 0.9fr) 110px 90px 90px 110px 90px 90px 90px 84px;
+}
+
+@media (max-width: 960px) {
+  .topBar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 8px;
+  }
+  .topBar::-webkit-scrollbar {
+    display: none;
+  }
+  .collapseBtn,
+  .viewToggle,
+  .topTab:nth-of-type(5) {
+    display: none;
+  }
+
+  /* Компактная строка как на скрине: иконка+имя | цена+изм | спарклайн */
+  .scrollX {
+    overflow-x: visible;
+  }
+  .headRow,
+  .tokenRow,
+  .skeletonRow,
+  .collectionHead,
+  .collectionRow {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) auto 76px;
+    grid-template-areas: "name floor spark" "name chg spark";
+    column-gap: 10px;
+    row-gap: 0;
+    padding: 8px 12px;
+    align-items: center;
+  }
+  .headRow,
+  .collectionHead {
+    grid-template-areas: "name floor last";
+    padding: 8px 12px;
+    row-gap: 0;
+  }
+
+  /* Ячейки → области */
+  .tokenRow > :nth-child(1),
+  .skeletonRow > :nth-child(1),
+  .headRow > :nth-child(1),
+  .collectionRow > :nth-child(1),
+  .collectionHead > :nth-child(1) {
+    display: none;
+  }
+  .tokenRow > :nth-child(2),
+  .skeletonRow > :nth-child(2),
+  .headRow > :nth-child(2),
+  .collectionRow > :nth-child(2),
+  .collectionHead > :nth-child(2) {
+    grid-area: name;
+  }
+  .tokenRow > :nth-child(3),
+  .skeletonRow > :nth-child(3),
+  .headRow > :nth-child(3),
+  .collectionRow > :nth-child(3),
+  .collectionHead > :nth-child(3) {
+    grid-area: floor;
+  }
+  /* изменение (1D у токенов child 5, у коллекций child 4) */
+  .tokenRow:not(.collectionRow) > :nth-child(5),
+  .skeletonRow > :nth-child(5),
+  .collectionRow > :nth-child(4) {
+    grid-area: chg;
+    display: block;
+  }
+  /* спарклайн: у токенов 9-й, у коллекций 10-й (откатить скрытие n+7 из 1100px) */
+  .tokenRow:not(.collectionRow) > :nth-child(9),
+  .skeletonRow > :nth-child(9),
+  .collectionRow > :nth-child(10) {
+    grid-area: spark;
+    display: block;
+  }
+  .headRow:not(.collectionHead) > :nth-child(9),
+  .collectionHead > :nth-child(10) {
+    grid-area: last;
+    display: inline-flex;
+  }
+
+  /* Лишние колонки прячем */
+  .tokenRow:not(.collectionRow) > :nth-child(4),
+  .tokenRow:not(.collectionRow) > :nth-child(6),
+  .tokenRow:not(.collectionRow) > :nth-child(7),
+  .tokenRow:not(.collectionRow) > :nth-child(8),
+  .skeletonRow > :nth-child(4),
+  .skeletonRow > :nth-child(6),
+  .skeletonRow > :nth-child(7),
+  .skeletonRow > :nth-child(8),
+  .headRow:not(.collectionHead) > :nth-child(4),
+  .headRow:not(.collectionHead) > :nth-child(5),
+  .headRow:not(.collectionHead) > :nth-child(6),
+  .headRow:not(.collectionHead) > :nth-child(7),
+  .headRow:not(.collectionHead) > :nth-child(8),
+  .collectionRow > :nth-child(5),
+  .collectionRow > :nth-child(6),
+  .collectionRow > :nth-child(7),
+  .collectionRow > :nth-child(8),
+  .collectionRow > :nth-child(9),
+  .collectionHead > :nth-child(4),
+  .collectionHead > :nth-child(5),
+  .collectionHead > :nth-child(6),
+  .collectionHead > :nth-child(7),
+  .collectionHead > :nth-child(8),
+  .collectionHead > :nth-child(9) {
+    display: none;
+  }
+
+  /* Иконка ровно 32px, имя рядом (не снизу), эллипсис */
+  .tokenCell {
+    gap: 8px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .tokenCell img,
+  .tokenCell > span:first-child {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px;
+    max-width: 32px;
+    flex-shrink: 0;
+  }
+  .tokenMeta {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .tokenName {
+    font-size: 13px;
+    line-height: 1.2;
+    max-width: 100%;
+  }
+  /* Галочка верификации на мобиле — крупнее (14px вместо 12px) */
+  .tokenName svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+  .tokenSymbol {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  /* Цена компактно: число в строку, изменение под ценой */
+  .tokenRow .num {
+    font-size: 13px;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  /* спарклайн в правой колонке */
+  .sparkWrap {
+    width: 76px;
+    height: 28px;
+    justify-self: end;
+    overflow: visible;
+  }
+  .sparkWrap svg {
+    width: 76px;
+    height: 28px;
+    overflow: visible;
+  }
+  .tokenRow {
+    overflow: visible;
+  }
+
+  /* Разделитель — от иконки, без левого отступа звезды */
+  .tokenRow::after,
+  .skeletonRow::after {
+    left: 12px;
+    right: 12px;
+  }
+  .tokenRow {
+    overflow: visible;
+    z-index: auto;
+  }
+  .tokenRow:has(.sparkTip) {
+    z-index: 20;
+  }
+
+  /* Заголовки — 12px mono как на десктопе */
+  .headRow {
+    font-size: 14px;
+    gap: 4px;
+    color: #acadae;
+  }
+  .headCell {
+    font-size: 14px;
+  }
+}
+.skeletonAvatar,
+.skeletonLine,
+.skeletonSpark {
+  background: linear-gradient(90deg, #1e1e22 25%, #2a2a2e 50%, #1e1e22 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 0.7s infinite;
+}
+.skeletonAvatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.skeletonAvatarWhite {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  flex-shrink: 0;
+}
+:global(html.light) .skeletonAvatarWhite {
+  background: #e5e7eb;
+}
+.skeletonLine {
+  height: 12px;
+  border-radius: 4px;
+}
+.skeletonSpark {
+  width: 84px;
+  height: 18px;
+  border-radius: 0;
+  background: linear-gradient(90deg, #1e1e22 25%, #2a2a2e 50%, #1e1e22 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 0.7s infinite;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 18'%3E%3Cpath d='M0 12 Q16 4 28 12 T56 12 T84 12 L84 18 L0 18 Z' fill='black'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 18'%3E%3Cpath d='M0 12 Q16 4 28 12 T56 12 T84 12 L84 18 L0 18 Z' fill='black'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+@keyframes skeletonShimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.watchToast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a1a1e;
+  border: 1px solid #2a2a2e;
+  color: #fff;
+  padding: 12px 16px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  z-index: 100;
+  animation: toastIn 0.2s ease;
+}
+:global(html.light) .tokenRow {
+  background: #ffffff;
+  border-color: #e5e7eb;
+}
+:global(html.light) .tokenRow::after,
+:global(html.light) .skeletonRow::after {
+  background: #EBEBEB;
+}
+:global(html.light) .tokenRow:hover {
+  background: #f9fafb;
+}
+:global(html.light) .headRow {
+  background: #f8fafc;
+  border-color: #e5e7eb;
+  color: #6b7280;
+}
+:global(html.light) .tokenName {
+  color: #111827;
+}
+:global(html.light) .tokenSymbol {
+  color: #6b7280;
+}
+:global(html.light) .topBar {
+  background: #ffffff;
+  border-color: #e5e7eb;
+}
+:global(html.light) .topTab {
+  background: transparent;
+  border-color: #e5e7eb;
+  color: #6b7280;
+}
+:global(html.light) .topTabActive {
+  background: #f3f4f6;
+  color: #111827;
+  border-color: #e5e7eb;
+}
+:global(html.light) .iconBtn {
+  background: #ffffff;
+  border-color: #e5e7eb;
+  color: #6b7280;
+}
+:global(html.light) .collapseBtn {
+  background: transparent;
+  border-color: #e5e7eb;
+  color: #6b7280;
+}
+:global(html.light) .collapseBtn:hover {
+  color: #111827;
+  border-color: #d2d4d7;
+}
+:global(html.light) .star {
+  color: #9ca3af;
+}
+:global(html.light) .starActive {
+  color: #eab308;
+}
+:global(html.light) .watchToast {
+  background: #111827;
+  border-color: #1f2937;
+  color: #fff;
+}
+:global(html.light) .skeletonRow {
+  background: #ffffff;
+  border-color: #e5e7eb;
+}
+:global(html.light) .skeletonAvatar,
+:global(html.light) .skeletonLine {
+  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+  background-size: 200% 100%;
+}
+:global(html.light) .skeletonSpark {
+  background: linear-gradient(90deg, #e5e7eb 25%, #d1d5db 50%, #e5e7eb 75%);
+  background-size: 200% 100%;
+}
+.watchToastCheck {
+  color: #22c55e;
+  display: inline-flex;
+}
+/* место под мобильные правки строк */
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+/* Мобила: компактная сетка без горизонтального скролла (см. @media 960 выше) */
+@media (max-width: 960px) {
+  .scrollX {
+    overflow-x: visible;
+  }
+}

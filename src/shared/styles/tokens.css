@@ -1,0 +1,106 @@
+/**
+ * Дизайн-токены (CSS-переменные).
+ *
+ * Сняты приближённо с оригинала opensea.vu (тёмная тема):
+ * - фон rgb(16,16,17), карточки rgb(27,29,31), бордеры rgb(38,39,45)
+ * - акцент rgb(7,134,255) / #0086FF
+ * - текст белый, вторичный rgb(172,173,174)
+ * - шрифт Rubik (подключается в layout.tsx через Google Fonts)
+ *
+ * Как пользоваться:
+ * - В компонентах используйте ТОЛЬКО var(--...), а не hex напрямую.
+ * - Новую тему (light) можно добавить переопределением переменных
+ *   в `html.light { ... }` без правок компонентов.
+ */
+
+:root {
+  /* --- Фон и поверхности --- */
+  --bg: #151516; /* #151516 — фон страницы по умолчанию на тёмной */
+  --surface: #1b1d1f; /* rgb(27,29,31) — карточки, шапка */
+  --surface-2: #26272d; /* rgb(38,39,45) — hover, инпуты */
+  --overlay: rgba(0, 0, 0, 0.55); /* затемнение модалок */
+
+  /* --- Границы --- */
+  --border: #26272d;
+  --border-soft: #3c3d40;
+
+  /* --- Текст --- */
+  --text: #ffffff;
+  --text-soft: #e9eaeb; /* приглушённый белый (поиск в шапке) — не режет глаза */
+  --muted: #acadae; /* rgb(172,173,174) — вторичный текст */
+  --faint: #6f7072;
+
+  /* --- Акцент (OpenSea blue) --- */
+  --accent: #0786ff; /* rgb(7,134,255) — кнопки, ссылки */
+  --accent-hover: #2092ff;
+  --accent-soft: rgba(7, 134, 255, 0.14);
+
+  /* --- Статусы --- */
+  --success: #47bb64;
+  --danger: #e24756;
+  --warning: #ffcc00;
+  --warn-orange: #f97316; /* предупреждение-треугольник (степень уведомления) */
+
+  /* --- Радиусы и тени --- */
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --radius-xl: 20px;
+  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.35);
+
+  /* --- Шрифт --- */
+  --font-main: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* --- Layout --- */
+  --header-h: 68px;
+  --container: 1240px;
+
+  /* --- Десктопный сайдбар (как в оригинале: рейка + раскрытие по ховеру) --- */
+  --sidebar-w: 50px; /* свёрнутая рейка */
+  --sidebar-w-open: 232px; /* раскрытая по ховеру */
+  --sidebar-bg: #141414; /* фон рейки */
+
+  /* --- Сайдбар активное состояние (через переменные, чтобы светлая тема не ломала контраст) --- */
+  --sidebar-active-bg: var(--surface-2);
+  --sidebar-active-icon-bg: var(--surface-2);
+  --sidebar-active-icon-color: #fff;
+
+  /* --- Поля ввода --- */
+  --input-bg: #141415;
+  --input-border: var(--border);
+  --search-bg: #191919; /* плашка поиска в шапке */
+
+
+  /* --- Сайдбар пилюля (отступы капсулы) --- */
+  --sidebar-item-pad: 2px 12px 2px 0px;
+  --sidebar-item-margin: 0 8px 0 5px;
+}
+
+/* Светлая тема — заготовка для масштабирования.
+   Сейчас принудительно тёмная (см. layout <html class="dark">),
+   но токены уже разделены, поэтому light включается одним классом. */
+html.light {
+  --bg: #ffffff;
+  --surface: #f1f2f3;
+  --surface-2: #e4e6e8;
+  --border: #e0e2e5;
+  --border-soft: #d2d4d7;
+  --text: #101011;
+  --text-soft: #3f4042;
+  --muted: #5b5c5e;
+  --overlay: rgba(16, 16, 17, 0.45);
+
+  /* Светлая тема: активная пилюля должна явно отличаться от белого фона, а иконка — быть тёмной */
+  --sidebar-active-bg: #dde0e3;
+  --sidebar-active-icon-bg: #dde0e3;
+  --sidebar-active-icon-color: #101011;
+  --sidebar-bg: #ffffff;
+
+  --input-bg: #ffffff;
+  --input-border: #e0e2e5;
+  --search-bg: #f1f2f3;
+
+  /* Отступы пилюли как в тёмной теме */
+  --sidebar-item-pad: 2px 12px 2px 0px;
+  --sidebar-item-margin: 0 8px 0 5px;
+}

@@ -1,0 +1,25 @@
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+}
+.img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: var(--surface-2);
+}
+.body {
+  padding: 10px 12px 12px;
+}
+.name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.price {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}

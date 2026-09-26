@@ -1,0 +1,117 @@
+/**
+ * Тулбар главной: три группы пилюль (см. HomeToolbar.tsx).
+ * Группы не переносятся — на узких едут горизонтальным скроллом.
+ */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: -50px;
+  margin-top: -10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.bar::-webkit-scrollbar {
+  display: none;
+}
+.group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+/* Средняя группа (сети) уезжает вправо, правая — к краю */
+.group:nth-child(2) {
+  margin: 0 auto;
+}
+.pill {
+  flex-shrink: 0;
+  height: 30px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid #2e2e32;
+  background: #151517;
+  color: #8f90a0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.pill:hover {
+  border-color: #232325;
+  background: #1a1a1d;
+  color: var(--text);
+}
+.active {
+  background: #232325;
+  border-color: #3a3a40;
+  color: #fff;
+}
+.active:hover {
+  background: #232325;
+  border-color: #3a3a40;
+  color: #fff;
+}
+
+:global(html.light) .pill {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--muted);
+}
+:global(html.light) .pill:hover {
+  background: var(--surface-2);
+  border-color: var(--border-soft);
+  color: var(--text);
+}
+:global(html.light) .active {
+  background: #e4e6e8;
+  border-color: #d2d4d7;
+  color: var(--text);
+}
+:global(html.light) .active:hover {
+  background: #e4e6e8;
+  border-color: #d2d4d7;
+}
+.chainPill {
+  width: 36px;
+  padding: 0;
+}
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+@media (max-width: 700px) {
+  .bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-left: -16px;
+    margin-right: -16px;
+    margin-top: 0;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .group {
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .group::-webkit-scrollbar {
+    display: none;
+  }
+  .group:nth-child(2) {
+    margin: 0;
+  }
+}
