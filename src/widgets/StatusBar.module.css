@@ -1,0 +1,285 @@
+/**
+ * Нижняя статус-строка: ПК — полная, мобила — компактная (ниже).
+ * Тёмная плашка как в оригинале: тонкая, приглушённый текст.
+ */
+.bar {
+  display: none;
+}
+
+/* `:global` — класс light висит на <html> вне модулей, без него
+   селектор захешируется и в светлой теме плашка останется тёмной */
+:global(html.light) .bar {
+  background: #f4f5f6;
+}
+
+@media (min-width: 1024px) {
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    height: 34px;
+    padding: 0 12px 0 calc(var(--sidebar-w) + 12px);
+    background: #101011;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    line-height: 1;
+    color: var(--muted);
+    white-space: nowrap;
+    /* visible — тултипы соцсетей всплывают над плашкой.
+       Горизонталь страницы всё равно режет body (overflow-x: clip). */
+    overflow: visible;
+  }
+}
+
+.left,
+.right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.right {
+  margin-left: auto;
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 3px rgba(71, 187, 100, 0.2);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px rgba(71, 187, 100, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(71, 187, 100, 0.08);
+  }
+}
+
+.sep {
+  width: 1px;
+  height: 14px;
+  background: var(--border);
+  flex: none;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+}
+
+a.item:hover {
+  color: var(--text);
+}
+
+.socials {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.social {
+  position: relative;
+  display: inline-flex;
+  color: var(--muted);
+}
+
+.social:hover {
+  color: var(--text);
+}
+
+/* Пузырёк-подсказка над иконкой (как в оригинале): тёмный в обеих темах */
+.tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: #141415;
+  border: 1px solid #2a2b30;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+.social:hover .tip,
+.social:focus-visible .tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  /* Небольшая задержка — пузырёк не мигает, когда ведёшь мимо иконок */
+  transition-delay: 0.12s;
+}
+/* `:global` — класс light висит на <html> вне модулей */
+:global(html.light) .tip {
+  background: #fff;
+  border-color: #e5e7eb;
+  color: #111827;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.eth {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Переключатель темы — та же рамка, что у Crypto|USD */
+.themeGroup {
+  display: inline-flex;
+  align-items: stretch;
+  background: var(--surface);
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.themeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+}
+
+
+
+.themeBtn:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.themeActive {
+  color: var(--text);
+}
+
+/* Сегмент Crypto|USD в общей закруглённой рамке (как в оригинале) */
+.currencyGroup {
+  display: inline-flex;
+  align-items: stretch;
+  /* --surface = #1b1d1f в тёмной теме (в светлой сам светлеет) */
+  background: var(--surface);
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.seg {
+  padding: 5px 9px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.seg:hover {
+  color: var(--text);
+}
+
+.segActive {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.soundBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.soundBtn:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+/* Мобила: компактная версия как в оригинале — только цена ETH,
+   переключатель темы и Crypto/USD (без Support, звука и скролла).
+   Блок В КОНЦЕ файла специально: базовые правила выше иначе
+   перебили бы его по каскаду (та же специфичность, позже = сильнее). */
+@media (max-width: 1023px) {
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    height: 34px;
+    padding: 0 12px;
+    background: #101011;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    line-height: 1;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .left {
+    display: none;
+  }
+  .right {
+    flex: 1;
+    justify-content: space-between;
+    gap: 8px;
+    margin-left: 0;
+  }
+  /* На мобиле прячем: ссылку Support, разделители и кнопку звука */
+  .right > a.item {
+    display: none;
+  }
+  .right .sep {
+    display: none;
+  }
+  .soundBtn {
+    display: none;
+  }
+}

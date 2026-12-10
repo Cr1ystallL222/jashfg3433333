@@ -12,6 +12,17 @@
 /** Таймфреймы витрины оригинала: 30d 7d 1d 1h 15m 5m 1m */
 export type Timeframe = "30d" | "7d" | "1d" | "1h" | "15m" | "5m" | "1m";
 
+/** Превью одного NFT: картинка + имя + id + трейты для ховер-карточки. */
+export interface NftThumb {
+  url: string;
+  /** Имя токена ("SATARI #2400"), пусто — подписать коллекцией */
+  name: string;
+  /** Токен-id в контракте */
+  id: string;
+  /** Трейты (первые 6): тип + значение */
+  traits: Array<{ type: string; value: string }>;
+}
+
 export const TIMEFRAMES: Timeframe[] = ["30d", "7d", "1d", "1h", "15m", "5m", "1m"];
 
 /** Коллекция NFT */
@@ -36,7 +47,7 @@ export interface Collection {
   /** Всего продаж (только живьё; нет — ячейка прячется) */
   sales?: number;
   /** 3 превью NFT для плашек героя (только закрепы главной) */
-  thumbs?: string[];
+  thumbs?: NftThumb[];
   /** Категория витрины */
   category: "trending" | "notable" | "top" | "gaming" | "pfp" | "art" | "cards";
   /** Синяя галочка (как в оригинале) */

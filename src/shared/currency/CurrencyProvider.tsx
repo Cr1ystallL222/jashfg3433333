@@ -126,13 +126,16 @@ export function CurrencyProvider({
   );
   const [rates, setRates] = useState<Rates>({ USD: 1 });
 
+  // №12: на USD курсы не качаем вообще (конвертить нечего) — ноль запросов
+  // в обменник. Подтянутся лениво при первом выборе другой валюты.
   useEffect(() => {
+    if (currency === "USD") return;
     let alive = true;
     void loadRates().then((r) => alive && setRates((prev) => ({ ...prev, ...r })));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [currency]);
 
   const setCurrency = useCallback((next: Currency) => {
     if (!isCurrency(next)) return;

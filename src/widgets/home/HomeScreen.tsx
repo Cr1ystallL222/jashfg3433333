@@ -8,15 +8,19 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CollectionCard } from "@/entities/collection/ui/CollectionCard";
+import { cn } from "@/shared/lib/cn";
 import { useLanguage } from "@/shared/i18n/LanguageProvider";
 import type { Collection, Timeframe } from "@/entities/collection/types";
 import type { Token } from "@/entities/token/types";
 import { HomeToolbar, type AssetTab, type ChainFilter, type HomeCat } from "./HomeToolbar";
 import { HeroCarousel } from "./HeroCarousel";
-import { RankingsPanel } from "./RankingsPanel";
+import { RankingsPanel, RankingsTopbar, type PanelView } from "./RankingsPanel";
 import { TokensGrid } from "./TokensGrid";
+import { CollectionStrip } from "./CollectionStrip";
+import { TrendingCollections } from "./TrendingCollections";
+import { Nft101 } from "./Nft101";
 import styles from "./HomeScreen.module.css";
+
 
 export function HomeScreen({
   collections,
@@ -33,6 +37,8 @@ export function HomeScreen({
   const [chain, setChain] = useState<ChainFilter>("all");
   const [asset, setAsset] = useState<AssetTab>("nfts");
   const [timeframe, setTimeframe] = useState<Timeframe>("1d");
+  const [panelView, setPanelView] = useState<PanelView>("list");
+  const [panelWide, setPanelWide] = useState(false);
 
   const tfFactor: Record<Timeframe, number> = {
     "30d": 4.2,
@@ -86,42 +92,73 @@ export function HomeScreen({
     const without = pool.filter((c) => !c.bannerUrl);
     return [...withBanner, ...without].slice(0, 8);
   }, [collections, heroSlides]);
+  const topVolume = useMemo(
+    () => [...collections].sort((a, b) => b.volume - a.volume).slice(0, 8),
+    [collections],
+  );
+  const topGainers = useMemo(
+    () => [...collections].sort((a, b) => b.change - a.change).slice(0, 8),
+    [collections],
+  );
+  const trendingNow = useMemo(
+    () => [...collections].sort((a, b) => b.change - a.change).slice(0, 24),
+    [collections],
+  );
 
   return (
     <div className={styles.page}>
-      <HomeToolbar
-        cat={cat}
-        onCat={setCat}
-        chain={chain}
-        onChain={setChain}
-        asset={asset}
-        onAsset={setAsset}
-        timeframe={timeframe}
-        onTimeframe={setTimeframe}
-      />
-      <div className={styles.main}>
+      {/* Верхний ряд: слева тулбар (категории+сети), справа пилюли
+          NFTs/Tokens + таймфрейм — строго на одной линии */}
+      <div className={cn(styles.topRow, panelWide && styles.wide)}>
+        <HomeToolbar cat={cat} onCat={setCat} chain={chain} onChain={setChain} />
+        <RankingsTopbar
+          asset={asset}
+          timeframe={timeframe}
+          onAsset={setAsset}
+          onTimeframe={setTimeframe}
+          view={panelView}
+          onView={setPanelView}
+          wide={panelWide}
+          onWide={setPanelWide}
+        />
+      </div>
+      <div className={cn(styles.main, panelWide && styles.wide)}>
         <div className={styles.feed}>
-          <HeroCarousel items={heroSlides.length > 0 ? heroSlides : byVolume.slice(0, 5)} />
+          <HeroCarousel
+            items={heroSlides.length >= 2 ? heroSlides : byVolume.slice(0, 5)}
+          />
           <TokensGrid tokens={visibleTokens.slice(0, 12)} />
         </div>
         <aside className={styles.side}>
           <RankingsPanel
             asset={asset}
-            collections={byVolume.slice(0, 12)}
+            collections={byVolume}
             tokens={visibleTokens}
             timeframe={timeframe}
+            view={panelView}
           />
         </aside>
       </div>
-      <section aria-label={t("home.featuredTitle")}>
-        <h2 className={styles.secTitle}>{t("home.featuredTitle")}</h2>
-        <p className={styles.secSub}>{t("home.featuredSub")}</p>
-        <div className={styles.featuredGrid}>
-          {featured.map((c) => (
-            <CollectionCard key={c.slug} item={c} />
-          ))}
-        </div>
-      </section>
+      <CollectionStrip
+        title={t("home.featuredTitle")}
+        sub={t("home.featuredSub")}
+        items={featured}
+        mobileOrder={7}
+      />
+      <CollectionStrip
+        title={t("home.volTitle")}
+        sub={t("home.volSub")}
+        items={topVolume}
+        mobileOrder={8}
+      />
+      <TrendingCollections items={trendingNow} mobileOrder={9} />
+      <CollectionStrip
+        title={t("home.gainTitle")}
+        sub={t("home.gainSub")}
+        items={topGainers}
+        mobileOrder={10}
+      />
+      <Nft101 />
     </div>
   );
 }

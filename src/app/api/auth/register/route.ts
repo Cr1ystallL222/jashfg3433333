@@ -21,10 +21,10 @@ import { NextRequest } from "next/server";
 import { db } from "@/server/db";
 import { hashPassword } from "@/server/auth/password";
 import { createSessionToken, setSessionCookie } from "@/server/auth/session";
-import { checkRateLimit, clientIp } from "@/server/auth/rate-limit";
+import { checkRateLimit, clientIp, clientIpFromHeaders, rateLimitedResponse } from "@/server/auth/rate-limit";
 import { authError, authOk } from "@/server/http";
 import { toPublicUser } from "@/server/db/accounts.table";
-import { resolveRequestCountry } from "@/server/geo";
+import { backfillCountry, countryFromHeaders } from "@/server/geo";
 import { logEvent } from "@/server/log";
 import { EMAIL_RE, LOGIN_RE } from "@/shared/lib/validators";
 
@@ -36,9 +36,15 @@ interface RegisterBody {
 }
 
 export async function POST(req: NextRequest): Promise<Response> {
-  // 1. Лимит: 20 регистраций/минуту с IP (анти-спам аккаунтами)
-  if (!checkRateLimit(`register:${clientIp(req.headers.get("x-forwarded-for"))}`, 20, 60_000)) {
-    return authError("TOO_MANY_REQUESTS");
+  // 1. Лимит: 20 регистраций/минуту с IP (анти-спам аккаунтами), до req.json().
+  const ip = clientIpFromHeaders(req.headers);
+  if (!checkRateLimit(`register:${ip}`, 20, 60_000)) {
+    return rateLimitedResponse((c) => authError(c), 60_000);
+  }
+  // P1-5: режем огромное тело до парсинга (Content-Length врёт — ниже ещё проверки полей).
+  const clen = Number(req.headers.get("content-length") ?? "0");
+  if (Number.isFinite(clen) && clen > 32 * 1024) {
+    return authError("REQUIRED");
   }
 
   // 2. Разбор тела (битый JSON = 400, а не 500)
@@ -56,10 +62,13 @@ export async function POST(req: NextRequest): Promise<Response> {
   const password = typeof body.password === "string" ? body.password : "";
   const confirm = typeof body.confirm === "string" ? body.confirm : undefined;
 
-  // 4. Валидация (порядок — как поля в форме сверху вниз)
+  // 4. Валидация (порядок — как поля в форме сверху вниз).
+  // P1-5: длины режем ДО scrypt (длинный пароль = CPU-DoS по ~100мс+).
   if (!LOGIN_RE.test(login)) return authError("INVALID_LOGIN", "login");
-  if (email !== null && !EMAIL_RE.test(email)) return authError("INVALID_EMAIL", "email");
+  if (email !== null && (email.length > 254 || !EMAIL_RE.test(email)))
+    return authError("INVALID_EMAIL", "email");
   if (password.length < 6) return authError("WEAK_PASSWORD", "password");
+  if (password.length > 128) return authError("WEAK_PASSWORD", "password");
   if (confirm !== undefined && confirm !== password) {
     return authError("PASSWORD_MISMATCH", "confirm");
   }
@@ -100,8 +109,26 @@ export async function POST(req: NextRequest): Promise<Response> {
       balanceCents: 0,
       clientCode,
       provider: "password",
-      country: await resolveRequestCountry(req.headers, clientIp(req.headers.get("x-forwarded-for"))),
+      // №7: страна из заголовков сразу (мгновенно), lookup — фоном после ответа.
+      country: countryFromHeaders(req.headers),
+      // P0-2: строка из формы не подтверждает почту — админом не становимся.
+      isAdmin: false,
+      emailVerified: false,
     });
+    if (!account.country) {
+      backfillCountry(account.id, req.headers, clientIp(req.headers.get("x-forwarded-for")));
+    }
+
+    // P2-7: welcome один раз при создании (ленивый сид в mine — только fallback).
+    try {
+      await db.notifications.insert({
+        accountId: account.id,
+        kind: "welcome",
+        createdAt: new Date().toISOString(),
+      });
+    } catch {
+      /* best-effort */
+    }
 
     const token = await createSessionToken(account.id);
     await setSessionCookie(token);

@@ -5,7 +5,7 @@
  * тикета → бот POSTит сюда). Юзеры сюда не ходят.
  *
  * АВТОРИЗАЦИЯ: `Authorization: Bearer <SUPPORT_API_SECRET>` (корневой .env,
- * тот же секрет лежит у бота в telegram-bot/.env как SITE_API_SECRET).
+ * тот же секрет лежит у бота в support-bot/.env как SITE_API_SECRET).
  * Без секрета в env — роут закрыт для всех (503 через INTERNAL).
  *
  * ТЕЛО: `{ ticketId, text }` (text 1–2000 символов, пробелы режем).
@@ -58,3 +58,4 @@ export async function POST(req: NextRequest): Promise<Response> {
     return supportError("INTERNAL");
   }
 }
+

@@ -5,6 +5,13 @@
   min-width: 0;
   position: relative;
 }
+/* В мобильном порядке главной hero идёт третьим (после статов) */
+@media (max-width: 700px) {
+  .hero {
+    order: 3;
+    min-width: 0;
+  }
+}
 /* Стрелки слайдов: видны по ховеру на баннер (на тачах — всегда) */
 .navArrow {
   position: absolute;
@@ -161,12 +168,24 @@
   overflow: hidden;
 }
 .stat {
+  position: relative;
   flex: 1 0 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding: 15px 26px;
+}
+/* Короткий полупрозрачный разделитель между ячейками */
+.stat + .stat::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 55%;
+  background: rgba(255, 255, 255, 0.18);
 }
 .statLabel {
   font-size: 11px;
@@ -180,7 +199,8 @@
 }
 .statValue {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 400;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   color: #fff;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -193,24 +213,143 @@
   gap: 10px;
 }
 .thumbs > * {
-  width: 52px;
-  height: 52px;
+  width: 80px;
+  height: 80px;
   flex-shrink: 0;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
+/* Обёртка плашки для ховера (транзит курсора к попапу не роняет) */
+.thumbHover {
+  display: inline-block;
+  cursor: pointer;
+  padding: 0;
+  background: none;
+}
+/* Рамку рисует сама картинка внутри — без двойной */
+.thumbs > .thumbHover {
+  border: none;
+  overflow: visible;
+}
+/* Попап-превью плашки как в оригинале: картинка слева, инфо справа.
+ * На уровне слайда (над полосой плашек), широкий — краем не режется. */
+.thumbPop {
+  position: absolute;
+  right: 28px;
+  bottom: 116px;
+  width: 640px;
+  max-width: calc(100% - 56px);
+  z-index: 5;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #141415;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+/* Светлая тема: те же формы, светлые токены */
+:global(html.light) .thumbPop {
+  border-color: var(--border);
+  background: var(--surface);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+.thumbPopBody {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+}
+.thumbPopImg {
+  display: block;
+  width: 200px;
+  height: 200px;
+  flex-shrink: 0;
+  border-radius: 0px;
+  object-fit: cover;
+  background: #101014;
+}
+:global(html.light) .thumbPopImg {
+  background: var(--surface-2);
+}
+.thumbPopMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.thumbPopName {
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:global(html.light) .thumbPopName {
+  color: var(--text);
+}
+.thumbPopFloor {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+}
+:global(html.light) .thumbPopFloor {
+  color: var(--muted);
+}
+.thumbPopTable {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 2px;
+  border-top: 1px solid #262627;
+  padding-top: 8px;
+}
+:global(html.light) .thumbPopTable {
+  border-top-color: var(--border);
+}
+.thumbPopRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  justify-content: start;
+  column-gap: 28px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  font-family: ui-monospace, "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+:global(html.light) .thumbPopRow {
+  color: var(--text-soft);
+}
+.thumbPopRow > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.thumbPopRow > span:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.thumbPopHead {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:global(html.light) .thumbPopHead {
+  color: var(--muted);
+}
 .thumbMedia {
-  width: 52px;
-  height: 52px;
+  width: 80px;
+  height: 80px;
   flex-shrink: 0;
   border-radius: 12px;
   object-fit: cover;
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
 .thumbFall {
-  width: 52px;
-  height: 52px;
+  width: 80px;
+  height: 80px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -218,7 +357,7 @@
   border-radius: 12px;
   background: var(--surface-2);
   color: var(--faint);
-  font-size: 20px;
+  font-size: 30px;
   font-weight: 700;
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
@@ -242,14 +381,18 @@
 }
 
 @media (max-width: 700px) {
+  /* Мобильный слайд — квадрат 405 (как в оригинале) */
   .slide {
-    height: 320px;
+    height: 405px;
   }
   .stack {
-    height: 320px;
+    height: 405px;
   }
   .stack .slide {
-    height: 320px;
+    height: 405px;
+  }
+  .track .slide {
+    height: 405px;
   }
   .stat {
     padding: 8px 10px;
@@ -259,6 +402,16 @@
   }
   .statValue {
     font-size: 13px;
+  }
+  /* Мобильная плашка статов ~67px высотой (как в оригинале) */
+  .stats .stat {
+    padding: 14px 12px;
+  }
+  .stats .statLabel {
+    font-size: 11px;
+  }
+  .stats .statValue {
+    font-size: 15px;
   }
   .art {
     font-size: 200px;

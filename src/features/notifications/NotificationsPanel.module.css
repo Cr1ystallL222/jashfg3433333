@@ -11,6 +11,7 @@
   position: fixed;
   inset: 0;
   z-index: 120000;
+  overscroll-behavior: contain;
 }
 .backdrop {
   position: absolute;
@@ -126,6 +127,7 @@
 .content {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 16px;
   border-top: 1px solid var(--border);
   margin-top: 12px;

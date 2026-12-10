@@ -22,7 +22,7 @@
 - bot.py (этот файл) — только запуск polling + регистрация хендлеров
 
 ЗАПУСК:
-    cd telegram-bot
+    cd support-bot
     pip install -r requirements.txt
     copy .env.example .env   # (Windows) заполнить BOT_TOKEN и остальное
     python bot.py
@@ -45,7 +45,7 @@ log = logging.getLogger("support-bot")
 
 async def main() -> None:
     if not settings.bot_token or settings.bot_token.startswith("123"):
-        raise SystemExit("Заполните BOT_TOKEN в telegram-bot/.env (см. .env.example)")
+        raise SystemExit("Заполните BOT_TOKEN в support-bot/.env (см. .env.example)")
     bot = Bot(token=settings.bot_token)
     dp = Dispatcher()
     register_handlers(dp)
@@ -56,3 +56,5 @@ async def main() -> None:
 
 if __name__ == "__main__":
     asyncio.run(main())
+
+

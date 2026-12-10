@@ -15,7 +15,7 @@ import { db, toPublicUser } from "@/server/db";
 import { hashPassword } from "@/server/auth/password";
 import { createSessionToken, setSessionCookie } from "@/server/auth/session";
 import { checkRateLimit, clientIp } from "@/server/auth/rate-limit";
-import { ensureAccountOrigin, resolveRequestCountry } from "@/server/geo";
+import { backfillCountry, countryFromHeaders, ensureAccountOrigin } from "@/server/geo";
 import { logEvent } from "@/server/log";
 import { authError, authOk } from "@/server/http";
 
@@ -172,14 +172,38 @@ export async function POST(req: NextRequest): Promise<Response> {
         avatarImage: info.picture ?? undefined,
         bannerImage: undefined,
         provider: "google",
-        country: await resolveRequestCountry(req.headers, clientIp(req.headers.get("x-forwarded-for"))),
+        // №7: страна из заголовков сразу, lookup — фоном после ответа.
+        country: countryFromHeaders(req.headers),
+        // P0-2: Google подтвердил владение (email_verified проверен выше).
+        emailVerified: true,
+        googleSub: info.sub,
+        isAdmin: false,
       });
-    } else {
-      // Обновим аватар если пусто и пришёл picture (не перезатираем кастом)
-      if (!account.avatarImage && info.picture) {
-        await db.accounts.update(account.id, { avatarImage: info.picture });
-        account = (await db.accounts.findById(account.id)) ?? account;
+      if (!account.country) {
+        backfillCountry(account.id, req.headers, clientIp(req.headers.get("x-forwarded-for")));
       }
+      try {
+        await db.notifications.insert({
+          accountId: account.id,
+          kind: "welcome",
+          createdAt: new Date().toISOString(),
+        });
+      } catch {
+        /* best-effort */
+      }
+    } else {
+      // P0-2: привязка Google к парольному аккаунту — только если subject
+      // совпадает или его ещё не было (иначе чужой Google с той же почтой
+      // уведёт аккаунт). Google с чужой почтой сюда не дойдёт: ищем по email.
+      if (account.googleSub && account.googleSub !== info.sub) {
+        return authError("INVALID_CREDENTIALS");
+      }
+      // Обновим аватар если пусто и пришёл picture (не перезатираем кастом)
+      const patch: Record<string, unknown> = { emailVerified: true, googleSub: info.sub };
+      if (!account.avatarImage && info.picture) patch.avatarImage = info.picture;
+      // Не затираем isAdmin=true вручную выставленный флаг.
+      await db.accounts.update(account.id, patch as never);
+      account = (await db.accounts.findById(account.id)) ?? account;
       // Google подтвердил владение — provider известен точно, добиваем статистику
       await ensureAccountOrigin(account, "google", req.headers, clientIp(req.headers.get("x-forwarded-for")));
     }

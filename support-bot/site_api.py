@@ -10,7 +10,7 @@ from config import settings
 async def post_answer(ticket_id: str, text: str) -> tuple[bool, str]:
     """POST /api/support/answer на сайт. Возвращает (успех, пояснение)."""
     if not settings.site_api_secret:
-        return False, "не задан SITE_API_SECRET в telegram-bot/.env"
+        return False, "не задан SITE_API_SECRET в support-bot/.env"
     url = f"{settings.site_url}/api/support/answer"
     try:
         async with ClientSession(timeout=ClientTimeout(total=10)) as session:
@@ -25,3 +25,4 @@ async def post_answer(ticket_id: str, text: str) -> tuple[bool, str]:
                 return False, f"сайт ответил {resp.status}: {data.get('code', '?')}"
     except Exception as e:  # сайт лежит / нет сети — админ должен знать
         return False, f"не достучался до сайта: {e}"
+

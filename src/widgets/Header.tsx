@@ -15,6 +15,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { Logo } from "@/shared/ui/Logo";
 import { Icon } from "@/shared/ui/Icon";
 import { cn } from "@/shared/lib/cn";
@@ -22,14 +23,61 @@ import { useLanguage } from "@/shared/i18n/LanguageProvider";
 import { useSession } from "@/features/auth/useSession";
 import { UserAvatar } from "@/features/auth/UserAvatar";
 import { LanguageSwitcher } from "@/features/language/LanguageSwitcher";
-import { SearchModal } from "@/features/search/SearchModal";
-import { NotificationsPanel } from "@/features/notifications/NotificationsPanel";
 import { BanBanner } from "@/features/notifications/BanBanner";
 import { useUnreadCount } from "@/features/notifications/useUnreadCount";
-import { MoneyModal } from "@/features/profile/MoneyModal";
-import { MobileMenu } from "./MobileMenu";
 import btn from "@/shared/ui/Button.module.css";
 import styles from "./Header.module.css";
+
+/**
+ * №10: тяжёлые шторки едут не в стартовом чанке, а по первому открытию.
+ * Скелетон-заглушка — только у поиска (остальные открываются сразу как
+ * докачались, без промежуточного экрана).
+ */
+function SearchFallback(): React.JSX.Element {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 9999,
+        background: "var(--overlay)",
+        display: "flex",
+        alignItems: "flex-start",
+        justifyContent: "center",
+        paddingTop: "12vh",
+      }}
+    >
+      <div
+        style={{
+          width: "min(560px, 92vw)",
+          height: 64,
+          borderRadius: 16,
+          background:
+            "linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%)",
+          backgroundSize: "200% 100%",
+          animation: "avatarShimmer 0.9s infinite",
+        }}
+      />
+    </div>
+  );
+}
+
+const SearchModal = dynamic(
+  () => import("@/features/search/SearchModal").then((m) => m.SearchModal),
+  { ssr: false, loading: () => <SearchFallback /> },
+);
+const NotificationsPanel = dynamic(
+  () => import("@/features/notifications/NotificationsPanel").then((m) => m.NotificationsPanel),
+  { ssr: false },
+);
+const MoneyModal = dynamic(
+  () => import("@/features/profile/MoneyModal").then((m) => m.MoneyModal),
+  { ssr: false },
+);
+const MobileMenu = dynamic(() => import("./MobileMenu").then((m) => m.MobileMenu), {
+  ssr: false,
+});
 
 /** true только на ПК (≥1024px). SSR — false, гидрация не расходится. */
 function subscribeViewport(onChange: () => void): () => void {

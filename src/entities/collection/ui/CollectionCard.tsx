@@ -9,8 +9,10 @@ import Link from "next/link";
 import { Avatar } from "@/shared/ui/Avatar";
 import { Verified } from "@/shared/ui/Verified";
 import { BannerMedia } from "@/shared/ui/BannerMedia";
+import { ChangeBadge } from "@/shared/ui/ChangeBadge";
 import { useCurrency } from "@/shared/currency/CurrencyProvider";
 import { useLanguage } from "@/shared/i18n/LanguageProvider";
+import { cn } from "@/shared/lib/cn";
 import type { Collection } from "../types";
 import styles from "./CollectionCard.module.css";
 
@@ -21,12 +23,23 @@ function hueOf(seed: string): number {
   return hash % 360;
 }
 
-export function CollectionCard({ item }: { item: Collection }) {
+export function CollectionCard({
+  item,
+  poster = false,
+  muted = false,
+}: {
+  item: Collection;
+  poster?: boolean;
+  muted?: boolean;
+}) {
   const { t } = useLanguage();
   const { fmtMoney } = useCurrency();
   const hue = hueOf(item.slug);
   return (
-    <Link href={`/collection/${item.slug}`} className={styles.card}>
+    <Link
+      href={`/collection/${item.slug}`}
+      className={cn(styles.card, poster && styles.poster, muted && styles.mutedCard)}
+    >
       <span
         className={styles.banner}
         aria-hidden="true"
@@ -49,6 +62,11 @@ export function CollectionCard({ item }: { item: Collection }) {
           </span>
           <span className={styles.floor}>
             {t("home.floor")}: {fmtMoney(item.floor, item.floorSymbol)}
+            {poster ? (
+              <span className={styles.change}>
+                <ChangeBadge value={item.change} size={13} />
+              </span>
+            ) : null}
           </span>
         </span>
       </span>

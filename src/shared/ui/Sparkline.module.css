@@ -1,0 +1,63 @@
+/**
+ * Интерактивный спарклайн: обёртка + моноширный тултип (цена + дата).
+ * Тултип тёмный в тёмной теме, светлый — в светлой (как в таблице маркета).
+ */
+.wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  overflow: visible;
+}
+
+.wrap svg {
+  display: block;
+  cursor: crosshair;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.tip {
+  position: absolute;
+  z-index: 30;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  background: #141415;
+  border: 1px solid #2a2a2e;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  /* max-content — пузырь не сплющивается в узком месте */
+  width: max-content;
+  max-width: 220px;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.25;
+  color: #fff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.tip strong {
+  font-weight: 600;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tip em {
+  font-style: normal;
+  color: #acadae;
+  font-size: 10px;
+}
+
+/* `:global` — класс light висит на <html> вне модулей */
+:global(html.light) .tip {
+  background: #fff;
+  border-color: #e5e7eb;
+  color: #111827;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+:global(html.light) .tip em {
+  color: #6b7280;
+}

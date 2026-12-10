@@ -16,7 +16,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { THEME_MANUAL_COOKIE, isLightHour } from "@/shared/theme/theme";
+import { THEME_MANUAL_COOKIE, THEME_SYSTEM_COOKIE, isLightHour } from "@/shared/theme/theme";
 import { useTheme } from "@/shared/theme/ThemeProvider";
 import { readCookie } from "@/shared/lib/cookies";
 
@@ -34,8 +34,9 @@ export function AutoTheme({
   useEffect(() => {
     if (!enabled) return;
     const apply = () => {
-      // Сам переключал — святое, не трогаем (флаг ставит ThemeProvider)
+      // Сам переключал или сидит на системной — святое, не трогаем
       if (readCookie(THEME_MANUAL_COOKIE) === "1") return;
+      if (readCookie(THEME_SYSTEM_COOKIE) === "1") return;
       const want = isLightHour(new Date().getHours(), dayStart, dayEnd) ? "light" : "dark";
       if (want !== theme) setAutoTheme(want);
     };

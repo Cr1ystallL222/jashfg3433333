@@ -41,12 +41,34 @@ const STATUS: Record<AuthErrorCode, number> = {
   INTERNAL: 500,
 };
 
+/**
+ * P0-1: приватные ответы никогда не отдаём в общий кеш.
+ * CDN/прокси по `next.config.ts` уже режет их, но дублируем заголовок
+ * и на origin-ответе: `fetch(...,{cache:'no-store'})` на клиенте
+ * общий CDN-кеш НЕ отменяет.
+ */
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store, must-revalidate" } as const;
+/** Публичная витрина (только общие для всех успешные GET). */
+export const PUBLIC_SHOWCASE_HEADERS = {
+  "Cache-Control": "public, s-maxage=180, stale-while-revalidate=600",
+} as const;
+
+/** Приватный JSON (профиль/сессия/админ/поддержка) — всегда no-store. */
+export function privateJson(data: unknown, status = 200): NextResponse {
+  return NextResponse.json(data, { status, headers: { ...NO_STORE_HEADERS } });
+}
+
+/** Публичный JSON витрины — только для общих данных. */
+export function publicJson(data: unknown, status = 200): NextResponse {
+  return NextResponse.json(data, { status, headers: { ...PUBLIC_SHOWCASE_HEADERS } });
+}
+
 export function authError(code: AuthErrorCode, field?: string): NextResponse {
-  return NextResponse.json({ ok: false, code, field }, { status: STATUS[code] });
+  return NextResponse.json({ ok: false, code, field }, { status: STATUS[code], headers: { ...NO_STORE_HEADERS } });
 }
 
 export function authOk<T extends Record<string, unknown>>(data: T): NextResponse {
-  return NextResponse.json({ ok: true, ...data }, { status: 200 });
+  return NextResponse.json({ ok: true, ...data }, { status: 200, headers: { ...NO_STORE_HEADERS } });
 }
 
 /**
@@ -80,11 +102,14 @@ const PROFILE_STATUS: Record<ProfileErrorCode, number> = {
 };
 
 export function profileError(code: ProfileErrorCode, field?: string): NextResponse {
-  return NextResponse.json({ ok: false, code, field }, { status: PROFILE_STATUS[code] });
+  return NextResponse.json(
+    { ok: false, code, field },
+    { status: PROFILE_STATUS[code], headers: { ...NO_STORE_HEADERS } },
+  );
 }
 
 export function profileOk<T extends Record<string, unknown>>(data: T): NextResponse {
-  return NextResponse.json({ ok: true, ...data }, { status: 200 });
+  return NextResponse.json({ ok: true, ...data }, { status: 200, headers: { ...NO_STORE_HEADERS } });
 }
 
 /**
@@ -111,9 +136,12 @@ const SUPPORT_STATUS: Record<SupportErrorCode, number> = {
 };
 
 export function supportError(code: SupportErrorCode, field?: string): NextResponse {
-  return NextResponse.json({ ok: false, code, field }, { status: SUPPORT_STATUS[code] });
+  return NextResponse.json(
+    { ok: false, code, field },
+    { status: SUPPORT_STATUS[code], headers: { ...NO_STORE_HEADERS } },
+  );
 }
 
 export function supportOk<T extends Record<string, unknown>>(data: T): NextResponse {
-  return NextResponse.json({ ok: true, ...data }, { status: 200 });
+  return NextResponse.json({ ok: true, ...data }, { status: 200, headers: { ...NO_STORE_HEADERS } });
 }

@@ -5,22 +5,47 @@
 .page {
   max-width: 1760px;
   margin: 0 auto;
-  padding: 20px 24px 56px;
+  padding: 20px 30px 56px 24px;
   display: flex;
   flex-direction: column;
   gap: 28px;
 }
-.main {
+/* Верхний ряд: тулбар слева + пилюли панели справа (те же колонки, что у main) */
+.topRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
   gap: 28px;
+  align-items: center;
+}
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 460px;
+  gap: 28px;
   align-items: start;
+}
+/* Развёрнутая панель (кнопка »): правая колонка 600px */
+.topRow.wide,
+.main.wide {
+  grid-template-columns: minmax(0, 1fr) 600px;
 }
 .feed {
   display: flex;
   flex-direction: column;
   gap: 40px;
   min-width: 0;
+}
+@media (max-width: 700px) {
+  /* Разворачиваем вложенность: порядок задаём напрямую —
+     тулбар, hero, пилюли, панель, токены, подборка */
+  .topRow,
+  .main,
+  .feed {
+    display: contents;
+  }
+  .side {
+    order: 5;
+    min-width: 0;
+  }
 }
 /* Правая колонка рейтингов липнет под шапкой */
 .side {
@@ -30,30 +55,25 @@
 }
 .secTitle {
   margin: 0;
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 425;
 }
 .secSub {
   margin: 4px 0 0;
   font-size: 13px;
   color: var(--muted);
 }
-.featuredGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 16px;
-}
+/* Ленты коллекций живут в CollectionStrip (свои стили и порядок) */
 
 @media (max-width: 1200px) {
+  .topRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .main {
     grid-template-columns: minmax(0, 1fr);
   }
   .side {
     position: static;
-  }
-  .featuredGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 700px) {
@@ -65,3 +85,5 @@
     gap: 28px;
   }
 }
+
+

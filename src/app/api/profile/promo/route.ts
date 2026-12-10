@@ -8,33 +8,54 @@
  */
 import "server-only";
 
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/server/auth/session";
 import { applyPromoCode } from "@/server/profile";
-import { checkRateLimit, clientIp } from "@/server/auth/rate-limit";
+import { checkRateLimit, clientIpFromHeaders, rateLimitedResponse } from "@/server/auth/rate-limit";
 import { profileError, profileOk } from "@/server/http";
+import { idemHit, idemKey, idemStore } from "@/server/idempotency";
+import { bodyTooLarge } from "@/server/guards";
 
 export async function POST(req: NextRequest): Promise<Response> {
-  if (!checkRateLimit(`promo:${clientIp(req.headers.get("x-forwarded-for"))}`, 30, 60_000)) {
-    return profileError("TOO_MANY_REQUESTS");
+  if (bodyTooLarge(req, 4 * 1024)) return profileError("PROMO_INVALID", "code");
+  const ip = clientIpFromHeaders(req.headers);
+  if (!checkRateLimit(`promo:${ip}`, 30, 60_000)) {
+    return rateLimitedResponse((c) => profileError(c), 60_000);
   }
 
   const user = await getSessionUser();
   if (!user) return profileError("UNAUTHORIZED");
 
   let code = "";
+  let bodyKey: string | null = null;
   try {
-    const body = (await req.json()) as { code?: unknown };
+    const body = (await req.json()) as { code?: unknown; idempotencyKey?: unknown };
     if (typeof body.code === "string") code = body.code;
+    if (typeof body.idempotencyKey === "string") bodyKey = body.idempotencyKey;
   } catch {
     return profileError("PROMO_INVALID", "code");
   }
   if (code.trim() === "") return profileError("PROMO_INVALID", "code");
+  // P0-3: повторный POST с тем же ЯВНЫМ ключом — вернуть первый результат.
+  // Без ключа — обычная защита от дубля через сериализацию в applyPromoCode.
+  const key = idemKey(user.id, req.headers.get("idempotency-key") ?? bodyKey);
+  if (key) {
+    const hit = idemHit(key);
+    if (hit) return NextResponse.json(hit.body, { status: hit.status });
+  }
 
   try {
     const result = await applyPromoCode(user.id, code);
     if (!result.ok) {
       return profileError(result.error, "code");
+    }
+    if (key) {
+      idemStore(key, 200, {
+        ok: true,
+        balanceCents: result.balanceCents,
+        amountCents: result.amountCents,
+        code: result.code,
+      });
     }
     return profileOk({
       balanceCents: result.balanceCents,

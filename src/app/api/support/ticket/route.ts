@@ -14,9 +14,10 @@ import "server-only";
 import { NextRequest } from "next/server";
 import { db } from "@/server/db";
 import { getSessionUser } from "@/server/auth/session";
-import { checkRateLimit, clientIp } from "@/server/auth/rate-limit";
+import { checkRateLimit, clientIpFromHeaders, rateLimitedResponse } from "@/server/auth/rate-limit";
 import { supportError, supportOk } from "@/server/http";
 import { notifySupportTicket } from "@/server/support-notify";
+import { bodyTooLarge } from "@/server/guards";
 
 const MIN_SUBJECT = 4;
 const MAX_SUBJECT = 120;
@@ -24,12 +25,19 @@ const MIN_MESSAGE = 10;
 const MAX_MESSAGE = 2000;
 
 export async function POST(req: NextRequest): Promise<Response> {
-  if (!checkRateLimit(`support:${clientIp(req.headers.get("x-forwarded-for"))}`, 10, 60_000)) {
-    return supportError("TOO_MANY_REQUESTS");
+  // P1-4: до req.json() — по IP; ниже второй контур по аккаунту.
+  // P1-5: тело маленькое (32KB), иначе 400 до парсинга.
+  if (bodyTooLarge(req, 32 * 1024)) return supportError("SHORT_MESSAGE", "message");
+  const ip = clientIpFromHeaders(req.headers);
+  if (!checkRateLimit(`support:${ip}`, 10, 60_000)) {
+    return rateLimitedResponse((c) => supportError(c), 60_000);
   }
 
   const user = await getSessionUser();
   if (!user) return supportError("UNAUTHORIZED");
+  if (!checkRateLimit(`support-acct:${user.id}`, 10, 60_000)) {
+    return rateLimitedResponse((c) => supportError(c), 60_000);
+  }
 
   let subject = "";
   let message = "";

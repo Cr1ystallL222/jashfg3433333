@@ -310,7 +310,10 @@ export function SearchModal({ onClose }: { onClose: () => void }) {
         .then((r) => r.json())
         .then((d) => {
           if (alive && d.ok && Array.isArray(d.thumbs) && d.thumbs.length > 0) {
-            setItemThumbs((prev) => ({ ...prev, [slug]: d.thumbs as string[] }));
+            const urls = (d.thumbs as Array<string | { url?: unknown }>)
+              .map((t) => (typeof t === "string" ? t : typeof t?.url === "string" ? t.url : ""))
+              .filter((u) => u !== "");
+            if (urls.length > 0) setItemThumbs((prev) => ({ ...prev, [slug]: urls }));
           }
         })
         .catch(() => {});
@@ -476,7 +479,7 @@ export function SearchModal({ onClose }: { onClose: () => void }) {
               ))}
               <button
                 type="button"
-                className={`${styles.pill} ${moreOpen ? styles.active : ""}`}
+                className={`${styles.pill} ${styles.moreBtn} ${moreOpen ? styles.active : ""}`}
                 onClick={() => setMoreOpen((v) => !v)}
                 aria-expanded={moreOpen}
               >

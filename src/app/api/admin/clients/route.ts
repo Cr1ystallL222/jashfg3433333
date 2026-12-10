@@ -9,7 +9,7 @@ import "server-only";
 import { NextRequest } from "next/server";
 import { db, toPublicUser } from "@/server/db";
 import { getSessionUser } from "@/server/auth/session";
-import { isAdminEmail } from "@/server/auth/admin";
+import { isAdminAccount } from "@/server/auth/admin";
 import { logEvent } from "@/server/log";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,8 @@ const NOTE_MAX = 500;
 
 async function requireAdmin(): Promise<boolean> {
   const user = await getSessionUser();
-  return isAdminEmail(user?.email);
+  const full = user ? await db.accounts.findById(user.id) : undefined;
+  return isAdminAccount(full);
 }
 
 export async function GET(): Promise<Response> {

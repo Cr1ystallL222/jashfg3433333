@@ -28,13 +28,22 @@ const CATS: Array<Collection["category"] | "all"> = [
 export async function GET(req: NextRequest): Promise<Response> {
   try {
     const sp = req.nextUrl.searchParams;
-    const query = sp.get("query") ?? "";
+    // P1-6: query режем до 80 до обогащения (пустой — витрина, короткий — локальный фильтр).
+    const rawQuery = (sp.get("query") ?? "").trim().replace(/\s+/g, " ");
+    const query = rawQuery.length > 80 ? rawQuery.slice(0, 80) : rawQuery;
     const rawCat = sp.get("category") ?? "all";
     const category = (CATS as string[]).includes(rawCat) ? (rawCat as Collection["category"] | "all") : "all";
     const limitRaw = Number(sp.get("limit") ?? "50");
     const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(Math.floor(limitRaw), 1), 100) : 50;
     const collections = await listCollectionsServer({ query, category, limit });
-    return Response.json({ ok: true, collections }, { headers: { "Cache-Control": "public, s-maxage=180, stale-while-revalidate=600" } });
+    // P0-1 + P1-6: публичный CDN-кеш только для фиксированных витрин
+    // (query пустой, limit из набора). Произвольный query юзера —
+    // unbounded варианты ключа, кешируем как приватный no-store.
+    const isFixedShowcase = query.trim() === "" && [30, 40, 50].includes(limit);
+    const headers = isFixedShowcase
+      ? { "Cache-Control": "public, s-maxage=180, stale-while-revalidate=600" }
+      : { "Cache-Control": "private, no-store, must-revalidate" };
+    return Response.json({ ok: true, collections }, { headers });
   } catch (e) {
     console.error("[api/collections] failed:", e);
     return Response.json({ ok: false }, { status: 500 });

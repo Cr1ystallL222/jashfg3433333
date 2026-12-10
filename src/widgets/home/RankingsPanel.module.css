@@ -5,25 +5,65 @@
 .panel {
   display: flex;
   flex-direction: column;
+  margin-top: -10px;
+}
+
+/* Десктоп: панель — скроллящийся список во всю видимую высоту
+   (шапка + статус-строка вычтены). Аватары ниже 12-го ряда грузятся
+   лениво при прокрутке, картинки кеширует CDN + браузер. */
+@media (min-width: 1201px) {
+  .panel {
+    /* Расширяем область прокрутки вместе с колонками: сдвиг не обрезает Change. */
+    width: calc(100% + 30px);
+    max-height: calc(100dvh - var(--header-h) - 16px - var(--statusbar-h));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Скроллбар скрыт, прокрутка колесом/тачем работает */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-right: 0;
+  }
+  .panel::-webkit-scrollbar {
+    display: none;
+  }
 }
 .head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-top: 5px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto 80px;
   gap: 12px;
   align-items: center;
-  padding: 6px 4px 10px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  width: 100%;
+  padding: 0 0 10px 4px;
+  background: var(--bg);
+  font-size: 12px;
+  font-weight: 500;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  line-height: 15px;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #acadae;
+}
+/* Заголовки цифр — как COLLECTION (наследуют .head), но прижаты вправо */
+.hNum {
+  text-align: right;
+}
+@media (max-width: 1200px) {
+  /* Вне десктопа внутреннего скролла панели нет — шапка обычная, не липкая */
+  .head {
+    position: static;
+  }
 }
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto 80px;
   gap: 12px;
   align-items: center;
-  padding: 8px 4px;
+  width: 100%;
+  padding: 8px 0 8px 4px;
   border-radius: var(--radius-m);
   transition: background-color 0.15s ease;
 }
@@ -40,32 +80,283 @@ a.row:hover {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 400;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Тикер рядом с именем токена (серый, как в оригинале) */
+.sym {
+  color: #acadae;
+  font-weight: 400;
+}
 .num {
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 300;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-variant-numeric: tabular-nums;
   text-align: right;
+  justify-self: end;
   white-space: nowrap;
 }
+
+/* Верхняя панелька: пилюли NFTs/Tokens + селект таймфрейма в один ряд */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.viewBtns {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+@media (min-width: 1201px) {
+  /* Сдвигаем 1d вместе с иконками, чтобы между ними не было лишних 30px. */
+  .tools {
+    position: relative;
+    left: 30px;
+  }
+}
+/* Вид/компакт: без выделения — просто иконка; актив — тёмная пилюля */
+.viewBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #acadae;
+  cursor: pointer;
+}
+/* Пузырёк-подсказка над кнопкой вида (как соцсети в статус-строке) */
+.vtip {
+  position: absolute;
+  z-index: 300;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: #141415;
+  border: 1px solid #2a2b30;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+.viewBtn:hover .vtip,
+.viewBtn:focus-visible .vtip,
+.expandBtn:hover .vtip,
+.expandBtn:focus-visible .vtip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  transition-delay: 0.12s;
+}
+/* `:global` — класс light висит на <html> вне модулей */
+:global(html.light) .vtip {
+  background: #fff;
+  border-color: #e5e7eb;
+  color: #111827;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+.viewBtn:hover {
+  color: var(--text);
+}
+.viewActive {
+  border: 1px solid #302f30;
+  background: #161617;
+  color: var(--text);
+}
+/* `:global` — класс light висит на <html> вне модулей */
+:global(html.light) .viewActive {
+  border-color: #d2d4d7;
+  background: #dde0e3;
+}
+/* Разворот: круг-плашка всегда, заливка — только когда активен */
+.expandBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #302f30;
+  background: #161617;
+  /* Стрелка всегда белая (в светлой — тёмная, через токен текста) */
+  color: var(--text);
+  cursor: pointer;
+}
+.expandBtn:hover {
+  color: var(--text);
+}
+.expandActive {
+  background: #161617;
+  color: var(--text);
+}
+:global(html.light) .expandBtn {
+  border-color: #d2d4d7;
+  background: #fff;
+}
+:global(html.light) .expandActive {
+  background: #dde0e3;
+}
+
+/* Компактный режим: плотные строки */
+.compact .row {
+  padding: 4px 0 4px 4px;
+}
+.compact .name {
+  gap: 8px;
+}
+.compact .nameText {
+  font-size: 13px;
+}
+.compact .num {
+  font-size: 13px;
+}
+.compact .tokenIcon {
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+}
+.pills {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pill:hover {
+  color: var(--text);
+}
+.pillActive {
+  background: var(--surface-2);
+  border-color: var(--border-soft);
+  color: var(--text);
+}
+
 .tokenIcon {
-  width: 36px;
-  height: 36px;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  /* Скруглённый квадрат как в оригинале, не круг */
+  border-radius: 6px;
+  overflow: hidden;
   background: var(--surface-2);
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 700;
 }
 .empty {
   padding: 24px 4px;
   color: var(--muted);
   font-size: 14px;
+}
+.more {
+  margin: 0;
+  padding: 12px 4px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Кнопка Browse — только мобила (десктоп: таймфрейм+вид) */
+.browseBtn {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  /* В мобильном порядке топбар идёт после hero */
+  .topbar {
+    order: 4;
+  }
+  /* Мобильные аватары 40px */
+  .tokenIcon {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+  /* Таймфрейм и вид на мобиле прячем (как в оригинале), вместо них Browse */
+  .tools {
+    display: none;
+  }
+  .browseBtn {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 20px;
+    border-radius: 999px;
+    border: 1px solid #26272d;
+    background: #141415;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  :global(html.light) .browseBtn {
+    background: #fff;
+    border-color: #e5e7eb;
+  }
+}
+
+/* Панель во всю ширину (планшет/мобила): change едет под флор */
+@media (max-width: 1200px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .head > span:nth-child(3) {
+    display: none;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .row > .name {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+  .row > span:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .row > span:nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+  }
 }

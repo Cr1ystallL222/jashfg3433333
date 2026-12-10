@@ -46,9 +46,45 @@ export function checkRateLimit(key: string, limit: number, windowMs: number): bo
   return true;
 }
 
-/** IP клиента за прокси (Vercel/nginx) или fallback для локали */
-export function clientIp(forwardedFor: string | null): string {
-  if (!forwardedFor) return "local";
-  // X-Forwarded-For: "client, proxy1, proxy2" — клиент всегда первый
-  return forwardedFor.split(",")[0].trim() || "local";
+/**
+ * P1-4: IP клиента только от доверенного прокси.
+ * `TRUST_PROXY=1` (Vercel/nginx/Cloudflare) — верим `x-forwarded-for`
+ * / `x-real-ip` / `cf-connecting-ip`. Без флага за прямым доступом
+ * заголовок подделывается и обходит лимит — берём `x-real-ip` если есть,
+ * иначе общий ключ `direct` (строже, чем `local` для всех).
+ */
+function trustProxy(): boolean {
+  return (process.env.TRUST_PROXY ?? "") === "1";
+}
+
+export function clientIp(
+  forwardedFor: string | null,
+  extra?: { realIp?: string | null; cfIp?: string | null },
+): string {
+  const clean = (v: string | null | undefined): string => (v ?? "").split(",")[0].trim();
+  if (trustProxy()) {
+    return clean(extra?.cfIp) || clean(extra?.realIp) || clean(forwardedFor) || "local";
+  }
+  // Прямой доступ: заголовкам не верим (их шлёт сам клиент).
+  return clean(extra?.realIp) || "direct";
+}
+
+/** Достать IP из Next-заголовков одним вызовом (доверенный прокси учтён). */
+export function clientIpFromHeaders(h: Headers): string {
+  return clientIp(h.get("x-forwarded-for"), {
+    realIp: h.get("x-real-ip"),
+    cfIp: h.get("cf-connecting-ip"),
+  });
+}
+
+/** 429 с Retry-After (сек), чтобы честные клиенты ждали, а не долбили. */
+export function rateLimitedResponse(
+  json: (code: "TOO_MANY_REQUESTS", field?: string) => Response,
+  windowMs: number,
+): Response {
+  const res = json("TOO_MANY_REQUESTS");
+  const secs = Math.max(1, Math.ceil(windowMs / 1000));
+  res.headers.set("Retry-After", String(secs));
+  res.headers.set("Cache-Control", "private, no-store, must-revalidate");
+  return res;
 }

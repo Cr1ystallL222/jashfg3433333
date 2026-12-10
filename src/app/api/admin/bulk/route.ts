@@ -16,8 +16,7 @@ import "server-only";
 import { NextRequest } from "next/server";
 import { db } from "@/server/db";
 import { getSessionUser } from "@/server/auth/session";
-import { isAdminEmail } from "@/server/auth/admin";
-import { bonusFunds } from "@/server/profile";
+import { isAdminAccount } from "@/server/auth/admin";
 import { logEvent } from "@/server/log";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +30,8 @@ const GLOBAL_ACTIONS: readonly BulkAction[] = ["unpin-all", "clear-notes", "dele
 
 export async function POST(req: NextRequest): Promise<Response> {
   const user = await getSessionUser();
-  if (!isAdminEmail(user?.email)) return new Response(null, { status: 404 });
+  const full = user ? await db.accounts.findById(user.id) : undefined;
+  if (!isAdminAccount(full)) return new Response(null, { status: 404 });
 
   let body: { action?: unknown; ids?: unknown; amountCents?: unknown };
   try {
@@ -67,48 +67,60 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (action === "bonus") {
     const raw = body.amountCents;
     amountCents = typeof raw === "string" ? Number(raw) : Number(raw);
-    if (!Number.isInteger(amountCents) || amountCents <= 0) {
+    // Потолок как в bonusFunds раньше (checkAmountCents): без него админ
+    // мог вбить астрономию одним кликом на 200 аккаунтов.
+    if (!Number.isInteger(amountCents) || amountCents <= 0 || amountCents > 1_000_000_000) {
       return Response.json({ ok: false, code: "INVALID_AMOUNT" }, { status: 400 });
     }
   }
 
   try {
+    // №6: один проход + один persist на действие (было: рерайт файла на каждую строку).
     let applied = 0;
     let skipped = 0;
-    for (const id of ids) {
-      if (action === "bonus") {
-        const res = await bonusFunds(id, amountCents);
-        if (res.ok) applied++;
-        else skipped++;
-      } else {
-        const updated = await db.accounts.update(id, { pinned: action === "pin" });
-        if (updated) applied++;
-        else skipped++;
+    if (action === "pin" || action === "unpin") {
+      const value = action === "pin";
+      applied = await db.accounts.updateMany(ids.map((id) => ({ id, patch: { pinned: value } })));
+      skipped = ids.length - applied;
+    } else if (action === "bonus") {
+      // Бонус трогает две таблицы (баланс + леджер): читаем всё разом,
+      // пишем двумя пакетными операциями вместо 2×N перезаписей файла.
+      const now = new Date().toISOString();
+      const balancePatches: Array<{ id: string; patch: { balanceCents: number } }> = [];
+      const ledgerRows: Array<{
+        accountId: string;
+        kind: "deposit";
+        amountCents: number;
+        code: string | null;
+        createdAt: string;
+      }> = [];
+      for (const id of ids) {
+        const account = await db.accounts.findById(id);
+        const balanceCents = typeof account?.balanceCents === "number" ? account.balanceCents : 0;
+        if (!account) {
+          skipped++;
+          continue;
+        }
+        balancePatches.push({ id, patch: { balanceCents: balanceCents + amountCents } });
+        ledgerRows.push({ accountId: id, kind: "deposit", amountCents, code: "ADMIN_BONUS", createdAt: now });
+        applied++;
       }
-    }
-    if (action === "unpin-all") {
-      for (const a of await db.accounts.all()) {
-        if (!a.pinned) continue;
-        const updated = await db.accounts.update(a.id, { pinned: false });
-        if (updated) applied++;
-        else skipped++;
-      }
-    }
-    if (action === "clear-notes") {
-      for (const a of await db.accounts.all()) {
-        if (!a.note) continue;
-        const updated = await db.accounts.update(a.id, { note: "" });
-        if (updated) applied++;
-        else skipped++;
-      }
-    }
-    if (action === "delete-promos") {
-      for (const p of await db.promo.all()) {
-        if (p.deleted) continue;
-        const updated = await db.promo.update(p.id, { deleted: true, active: false });
-        if (updated) applied++;
-        else skipped++;
-      }
+      await db.accounts.updateMany(balancePatches);
+      await db.ledger.insertMany(ledgerRows);
+    } else if (action === "unpin-all") {
+      const pinned = (await db.accounts.all()).filter((a) => a.pinned);
+      applied = await db.accounts.updateMany(pinned.map((a) => ({ id: a.id, patch: { pinned: false } })));
+      skipped = 0;
+    } else if (action === "clear-notes") {
+      const noted = (await db.accounts.all()).filter((a) => a.note);
+      applied = await db.accounts.updateMany(noted.map((a) => ({ id: a.id, patch: { note: "" } })));
+      skipped = 0;
+    } else if (action === "delete-promos") {
+      const live = (await db.promo.all()).filter((p) => !p.deleted);
+      applied = await db.promo.updateMany(
+        live.map((p) => ({ id: p.id, patch: { deleted: true, active: false } })),
+      );
+      skipped = 0;
     }
     void logEvent("admin", "bulk ok", { action, applied });
     return Response.json({ ok: true, applied, skipped });

@@ -4,14 +4,14 @@
  * Юзер пишет на /support → тикет в data/support.json → сообщение уходит:
  * - в группу (TELEGRAM_ADMIN_CHAT_ID) — ВСЕГДА;
  * - в личку админам — только тем, у кого включён тумблер «Уведомления»
- *   в админ-панели бота (telegram-bot/admins.json, поле muted).
+ *   в админ-панели бота (support-bot/admins.json, поле muted).
  *
  * НАСТРОЙКА (корневой .env, см. .env.example):
  *   TELEGRAM_BOT_TOKEN    — токен бота от @BotFather
  *   TELEGRAM_ADMIN_CHAT_ID — ID группы (бот подскажет свой ID по /id)
  * Без них — молча ничего не делаем (сайт работает как раньше).
  *
- * Боту из telegram-bot/ для отправки работать НЕ нужно: шлём HTTP
+ * Боту из support-bot/ для отправки работать НЕ нужно: шлём HTTP
  * напрямую в api.telegram.org. Сам бот нужен для команд и тумблеров.
  *
  * ТОЛЬКО СЕРВЕР: fetch к внешнему API + секреты из env.
@@ -56,12 +56,12 @@ async function sendTg(token: string, chatId: string, text: string): Promise<void
 
 /**
  * Лички админов с включёнными уведомлениями (бот пишет тумблеры
- * в telegram-bot/admins.json: {"admins": [...], "muted": [...]}).
+ * в support-bot/admins.json: {"admins": [...], "muted": [...]}).
  * Возвращает Telegram ID строкой. Файла нет/битый — пусто (только группа).
  */
 async function loadNotifRecipients(exceptChatId: string): Promise<string[]> {
   try {
-    const raw = await readFile(join(process.cwd(), "telegram-bot", "admins.json"), "utf-8");
+    const raw = await readFile(join(process.cwd(), "support-bot", "admins.json"), "utf-8");
     const data = (JSON.parse(raw) ?? {}) as { admins?: unknown; muted?: unknown };
     const admins = Array.isArray(data.admins) ? data.admins.map(String) : [];
     const muted = new Set(Array.isArray(data.muted) ? data.muted.map(String) : []);
@@ -98,3 +98,4 @@ export async function notifySupportTicket(ticket: SupportRow): Promise<void> {
     await Promise.allSettled(recipients.map((id) => sendTg(token, id, text)));
   }
 }
+

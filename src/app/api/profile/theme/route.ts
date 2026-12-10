@@ -23,16 +23,29 @@ export async function PUT(req: NextRequest): Promise<Response> {
   try {
     body = (await req.json()) as typeof body;
   } catch {
-    return Response.json({ ok: false, code: "INVALID_THEME" }, { status: 400 });
+    return Response.json(
+      { ok: false, code: "INVALID_THEME" },
+      { status: 400, headers: { "Cache-Control": "private, no-store, must-revalidate" } },
+    );
   }
   if (!isTheme(body.theme)) {
-    return Response.json({ ok: false, code: "INVALID_THEME" }, { status: 400 });
+    return Response.json(
+      { ok: false, code: "INVALID_THEME" },
+      { status: 400, headers: { "Cache-Control": "private, no-store, must-revalidate" } },
+    );
   }
   try {
-    await db.accounts.update(user.id, { theme: body.theme });
+    // P2-7: no-op запись не пишем (экономим полную перезапись accounts.json).
+    const current = await db.accounts.findById(user.id);
+    if (current?.theme !== body.theme) {
+      await db.accounts.update(user.id, { theme: body.theme });
+    }
     return profileOk({ theme: body.theme });
   } catch (e) {
     console.error("[profile/theme] failed:", e);
-    return Response.json({ ok: false, code: "INTERNAL" }, { status: 500 });
+    return Response.json(
+      { ok: false, code: "INTERNAL" },
+      { status: 500, headers: { "Cache-Control": "private, no-store, must-revalidate" } },
+    );
   }
 }

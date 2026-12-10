@@ -172,7 +172,8 @@
   min-height: 44px;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 2px 0 4px;
+  padding: 2px 0 12px;
+  border-bottom: 1px solid var(--border);
   scrollbar-width: none;
 }
 .chains::-webkit-scrollbar {
@@ -231,6 +232,37 @@
   background: #1b1d1f;
   border-color: var(--border-soft);
 }
+/* `:global` — класс light висит на <html> вне модулей */
+:global(html.light) .pill {
+  background: #f2f2f2;
+}
+:global(html.light) .pill:hover {
+  background: #ebebeb;
+}
+:global(html.light) .pill.active {
+  background: #e4e6e8;
+  border-color: var(--border-soft);
+  color: var(--text);
+}
+/* More — как пилюли сетей: белая, ховер серая */
+:global(html.light) .moreBtn {
+  background: #fff;
+}
+:global(html.light) .moreBtn:hover {
+  background: #f2f2f2;
+  border-color: var(--border-soft);
+}
+:global(html.light) .chainBtn {
+  background: #fff;
+}
+:global(html.light) .chainBtn:hover {
+  background: #f2f2f2;
+  border-color: var(--border-soft);
+}
+:global(html.light) .chainBtn.active {
+  background: #e4e6e8;
+  border-color: var(--border-soft);
+}
 /* Стрелка у More: крутится при раскрытии ряда */
 .moreChev {
   display: inline-flex;
@@ -245,6 +277,7 @@
   min-width: 0;
 }
 .sectionTitle {
+  margin: 8px 0 0;
   font-family: "gtAmericaMono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   font-size: 15px;
   font-weight: 530;
@@ -275,6 +308,7 @@
 }
 .card:hover {
   border-color: var(--border-soft);
+  background: #26272d;
 }
 /* Аватар с мини-бейджем сети в правом нижнем углу (как в оригинале) */
 .avatarWrap {
@@ -333,7 +367,7 @@
   align-items: center;
   gap: 6px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -355,16 +389,19 @@
   text-overflow: ellipsis;
 }
 .price {
-  color: var(--text);
-  font-weight: 500;
+  color: #acadae;
+  font-weight: 400;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-variant-numeric: tabular-nums;
 }
 .up {
   color: var(--success);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-variant-numeric: tabular-nums;
 }
 .down {
   color: var(--danger);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-variant-numeric: tabular-nums;
 }
 .flat {
@@ -467,7 +504,10 @@
   background: var(--surface);
 }
 :global(html.light) .card {
-  background: var(--surface);
+  background: #fff;
+}
+:global(html.light) .card:hover {
+  background: #ebebeb;
 }
 :global(html.light) .avatarWrap > span:first-child {
   background: var(--surface-2) !important;

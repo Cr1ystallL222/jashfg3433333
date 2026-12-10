@@ -34,16 +34,23 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { THEME_COOKIE, THEME_MANUAL_COOKIE, type Theme } from "./theme";
+import { THEME_COOKIE, THEME_MANUAL_COOKIE, THEME_SYSTEM_COOKIE, type Theme } from "./theme";
 import { deleteCookie, readCookie, writeCookie } from "@/shared/lib/cookies";
+
+/** Режим темы: manual — светлая/тёмная выбраны руками, system — следуем за ОС */
+export type ThemeMode = "manual" | "system";
 
 interface ThemeState {
   theme: Theme;
+  /** Текущий режим (для подсветки активной кнопки: солнце/луна/половинка) */
+  mode: ThemeMode;
   /** Ручное переключение (тумблер/сайдбар) — ставит manual-флаг */
   toggle: () => void;
   /** Ручная установка — ставит manual-флаг */
   setTheme: (theme: Theme) => void;
-  /** Назначение от автотемы — без флага и без куки, флаг уважаем */
+  /** Системная тема — следовать за ОС (третья кнопка-половинка) */
+  setSystemTheme: () => void;
+  /** Назначение от автотемы — без куки и флага, ручной и системный режимы уважаем */
   setAutoTheme: (theme: Theme) => void;
 }
 
@@ -58,9 +65,44 @@ function applyClass(theme: Theme): void {
   }
 }
 
+/**
+ * Плавная смена темы: вешаем `theme-fade` на <html> на ~450мс —
+ * CSS (см. globals.css) на это время включает transition цветов.
+ * Без этого CSS-переменные меняются мгновенно и тема «щёлкает».
+ */
+let fadeTimer: number | null = null;
+
+function animateSwitch(): void {
+  try {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.documentElement.classList.add("theme-fade");
+    if (fadeTimer !== null) window.clearTimeout(fadeTimer);
+    fadeTimer = window.setTimeout(() => {
+      document.documentElement.classList.remove("theme-fade");
+      fadeTimer = null;
+    }, 280);
+  } catch {
+    /* DOM недоступен — просто переключаем без анимации */
+  }
+}
+
 /** Юзер хоть раз выбирал тему сам? (флаг-кука — единственный надёжный сигнал) */
 function hasManualFlag(): boolean {
   return readCookie(THEME_MANUAL_COOKIE) === "1";
+}
+
+/** Включена ли системная тема (следовать за ОС)? */
+function hasSystemFlag(): boolean {
+  return readCookie(THEME_SYSTEM_COOKIE) === "1";
+}
+
+/** Тема из настроек ОС. Ошибка/SSR — тёмная. */
+function osTheme(): Theme {
+  try {
+    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
 }
 
 export function ThemeProvider({
@@ -73,14 +115,23 @@ export function ThemeProvider({
 }) {
   // Стартуем СРАЗУ с серверного значения — вспышки чужой темы нет.
   const [theme, setThemeState] = useState<Theme>(initialTheme ?? "dark");
+  const [mode, setModeState] = useState<ThemeMode>("manual");
   // Кеш флага (кеш, не истина: истина — в куке, её проверяет и setAutoTheme)
   const manualRef = useRef(false);
 
-  // Маунт: фиксируем флаг + чистим легаси-куку без флага + ровняем класс.
+  // Маунт: системный режим — сразу тема ОС (инлайн-скрипт в layout уже
+  // поставил класс до кадра, здесь ровняем state). Иначе как раньше.
   useEffect(() => {
     manualRef.current = hasManualFlag();
-    if (!manualRef.current) deleteCookie(THEME_COOKIE);
-    applyClass(theme);
+    if (hasSystemFlag()) {
+      setModeState("system");
+      const sys = osTheme();
+      setThemeState(sys);
+      applyClass(sys);
+    } else {
+      if (!manualRef.current) deleteCookie(THEME_COOKIE);
+      applyClass(theme);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -90,11 +141,29 @@ export function ThemeProvider({
     applyClass(theme);
   }, [theme]);
 
+  // Системный режим: следим за ОС наживую (смена темы в Windows/macOS —
+  // сайт перекрасится сам, куки темы не пишем).
+  useEffect(() => {
+    if (mode !== "system") return;
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    const onChange = () => {
+      const next: Theme = mq.matches ? "light" : "dark";
+      animateSwitch();
+      setThemeState(next);
+      applyClass(next);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [mode]);
+
   const setTheme = useCallback((next: Theme) => {
     manualRef.current = true;
+    setModeState("manual");
+    deleteCookie(THEME_SYSTEM_COOKIE);
     setThemeState(next);
     writeCookie(THEME_COOKIE, next);
     writeCookie(THEME_MANUAL_COOKIE, "1");
+    animateSwitch();
     applyClass(next);
   }, []);
 
@@ -107,22 +176,37 @@ export function ThemeProvider({
         ? "dark"
         : "light";
     manualRef.current = true;
+    setModeState("manual");
+    deleteCookie(THEME_SYSTEM_COOKIE);
     setThemeState(next);
     writeCookie(THEME_COOKIE, next);
     writeCookie(THEME_MANUAL_COOKIE, "1");
+    animateSwitch();
+    applyClass(next);
+  }, []);
+
+  const setSystemTheme = useCallback(() => {
+    manualRef.current = false;
+    setModeState("system");
+    writeCookie(THEME_SYSTEM_COOKIE, "1");
+    deleteCookie(THEME_COOKIE);
+    deleteCookie(THEME_MANUAL_COOKIE);
+    const next = osTheme();
+    animateSwitch();
+    setThemeState(next);
     applyClass(next);
   }, []);
 
   const setAutoTheme = useCallback((next: Theme) => {
-    // Ручной выбор священен: проверяем и кеш, и живую куку
+    // Ручной и системный выборы священны: проверяем и кеш, и живые куки
     // (эффект AutoTheme может сработать раньше маунт-эффекта провайдера).
-    if (manualRef.current || hasManualFlag()) return;
+    if (manualRef.current || hasManualFlag() || hasSystemFlag()) return;
     setThemeState((prev) => (prev === next ? prev : next));
   }, []);
 
   const value = useMemo(
-    () => ({ theme, toggle, setTheme, setAutoTheme }),
-    [theme, toggle, setTheme, setAutoTheme],
+    () => ({ theme, mode, toggle, setTheme, setSystemTheme, setAutoTheme }),
+    [theme, mode, toggle, setTheme, setSystemTheme, setAutoTheme],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

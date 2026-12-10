@@ -14,7 +14,7 @@ import { db, toPublicUser } from "@/server/db";
 import { hashPassword } from "@/server/auth/password";
 import { SESSION_COOKIE, createSessionToken } from "@/server/auth/session";
 import { clientIp } from "@/server/auth/rate-limit";
-import { ensureAccountOrigin, resolveRequestCountry } from "@/server/geo";
+import { backfillCountry, countryFromHeaders, ensureAccountOrigin } from "@/server/geo";
 import { logEvent } from "@/server/log";
 import { getSessionUser } from "@/server/auth/session";
 
@@ -147,10 +147,32 @@ export async function GET(req: NextRequest): Promise<Response> {
         avatarImage: profile.picture ?? undefined,
         bannerImage: undefined,
         provider: "google",
-        country: await resolveRequestCountry(req.headers, clientIp(req.headers.get("x-forwarded-for"))),
+        // №7: страна из заголовков сразу, lookup — фоном после ответа.
+        country: countryFromHeaders(req.headers),
+        emailVerified: true,
+        googleSub: profile.sub,
+        isAdmin: false,
       });
-    } else if (!account.avatarImage && profile.picture) {
-      await db.accounts.update(account.id, { avatarImage: profile.picture });
+      if (!account.country) {
+        backfillCountry(account.id, req.headers, clientIp(req.headers.get("x-forwarded-for")));
+      }
+      try {
+        await db.notifications.insert({
+          accountId: account.id,
+          kind: "welcome",
+          createdAt: new Date().toISOString(),
+        });
+      } catch {
+        /* best-effort */
+      }
+    } else {
+      // P0-2: чужой Google subject к чужому email не привязываем.
+      if (account.googleSub && account.googleSub !== profile.sub) {
+        return fail();
+      }
+      const patch: Record<string, unknown> = { emailVerified: true, googleSub: profile.sub };
+      if (!account.avatarImage && profile.picture) patch.avatarImage = profile.picture;
+      await db.accounts.update(account.id, patch as never);
       account = (await db.accounts.findById(account.id)) ?? account;
     }
     // Google подтвердил владение — добиваем provider/country, если их не было
@@ -159,6 +181,8 @@ export async function GET(req: NextRequest): Promise<Response> {
     const token = await createSessionToken(account.id);
     void logEvent("auth", "google ok", { id: account.id });
     const res = NextResponse.redirect(new URL("/", req.url), 302);
+    // P0-1: ответ с Set-Cookie — никогда в общий кеш.
+    res.headers.set("Cache-Control", "private, no-store, must-revalidate");
     // ставим сессию прямо на редирект-ответ (надёжнее чем cookies() store)
     const isHttps = req.nextUrl.protocol === "https:" || req.headers.get("x-forwarded-proto") === "https";
     res.cookies.set(SESSION_COOKIE, token, {

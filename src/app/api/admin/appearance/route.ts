@@ -7,8 +7,9 @@ import "server-only";
 
 import { NextRequest } from "next/server";
 import { getSessionUser } from "@/server/auth/session";
-import { isAdminEmail } from "@/server/auth/admin";
-import { getSiteAppearance, validateAppearanceInput } from "@/server/appearance";
+import { isAdminAccount } from "@/server/auth/admin";
+import { db } from "@/server/db";
+import { getSiteAppearance, invalidateAppearanceMemo, validateAppearanceInput } from "@/server/appearance";
 import { logEvent } from "@/server/log";
 import { writeAppearanceRow } from "@/server/db/appearance.table";
 
@@ -16,7 +17,8 @@ export const dynamic = "force-dynamic";
 
 async function requireAdmin(): Promise<boolean> {
   const user = await getSessionUser();
-  return isAdminEmail(user?.email);
+  const full = user ? await db.accounts.findById(user.id) : undefined;
+  return isAdminAccount(full);
 }
 
 export async function GET(): Promise<Response> {
@@ -42,6 +44,7 @@ export async function PUT(req: NextRequest): Promise<Response> {
   try {
     const row = await writeAppearanceRow(checked.value);
     const { id: _id, updatedAt: _updatedAt, ...appearance } = row;
+    invalidateAppearanceMemo();
     void logEvent("admin", "appearance saved");
     return Response.json({ ok: true, appearance });
   } catch (e) {

@@ -9,28 +9,15 @@
 
 import Link from "next/link";
 import { Icon, type IconName } from "@/shared/ui/Icon";
-import { TimeframeTabs } from "@/features/timeframe/TimeframeTabs";
+import { ChainIcon } from "@/shared/ui/ChainIcon";
 import { useLanguage } from "@/shared/i18n/LanguageProvider";
 import { cn } from "@/shared/lib/cn";
 import type { Chain } from "@/entities/token/types";
-import type { Timeframe } from "@/entities/collection/types";
 import styles from "./HomeToolbar.module.css";
 
 export type HomeCat = "all" | "gaming" | "art" | "pfp" | "cards";
 export type AssetTab = "nfts" | "tokens";
 export type ChainFilter = Chain | "all";
-
-/** Цвета точек сетей (ETH/SOL/BASE/POL/ARB — как в поиске) */
-const CHAIN_COLORS: Record<Chain, string> = {
-  ethereum: "#627eea",
-  solana: "#9945ff",
-  base: "#0052ff",
-  polygon: "#8247e5",
-  arbitrum: "#28a0f0",
-  optimism: "#ff0420",
-  avalanche: "#e84142",
-  bnb: "#f0b90b",
-};
 
 const CHAINS: Chain[] = [
   "ethereum",
@@ -48,13 +35,9 @@ interface Props {
   onCat: (c: HomeCat) => void;
   chain: ChainFilter;
   onChain: (c: ChainFilter) => void;
-  asset: AssetTab;
-  onAsset: (a: AssetTab) => void;
-  timeframe: Timeframe;
-  onTimeframe: (t: Timeframe) => void;
 }
 
-export function HomeToolbar({ cat, onCat, chain, onChain, asset, onAsset, timeframe, onTimeframe }: Props) {
+export function HomeToolbar({ cat, onCat, chain, onChain }: Props) {
   const { t } = useLanguage();
   const cats: Array<{ value: HomeCat; label: string; icon?: IconName }> = [
     { value: "all", label: t("home.all") },
@@ -98,33 +81,15 @@ export function HomeToolbar({ cat, onCat, chain, onChain, asset, onAsset, timefr
             type="button"
             aria-pressed={chain === c}
             aria-label={c}
+            title={c}
             className={cn(styles.pill, styles.chainPill, chain === c && styles.active)}
             onClick={() => onChain(chain === c ? "all" : c)}
           >
-            <span className={styles.dot} style={{ background: CHAIN_COLORS[c] }} aria-hidden="true" />
+            <ChainIcon chain={c} size={22} />
           </button>
         ))}
       </div>
 
-      <div className={styles.group} role="group" aria-label="assets">
-        <button
-          type="button"
-          aria-pressed={asset === "nfts"}
-          className={cn(styles.pill, asset === "nfts" && styles.active)}
-          onClick={() => onAsset("nfts")}
-        >
-          {t("home.nfts")}
-        </button>
-        <button
-          type="button"
-          aria-pressed={asset === "tokens"}
-          className={cn(styles.pill, asset === "tokens" && styles.active)}
-          onClick={() => onAsset("tokens")}
-        >
-          {t("home.tokens")}
-        </button>
-        <TimeframeTabs value={timeframe} onChange={onTimeframe} />
-      </div>
     </div>
   );
 }

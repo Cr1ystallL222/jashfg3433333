@@ -3,6 +3,14 @@
   background: var(--surface);
   margin-top: auto;
 }
+
+/* На ПК большой футер не показываем (его заменяет нижняя статус-строка),
+   на мобильных остаётся как был */
+@media (min-width: 1024px) {
+  .footer {
+    display: none;
+  }
+}
 .top {
   display: grid;
   gap: 32px;

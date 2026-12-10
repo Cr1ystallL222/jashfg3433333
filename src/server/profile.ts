@@ -25,6 +25,41 @@ import { MAX_MONEY_CENTS, getSiteAppearance } from "@/server/appearance";
 /** Верхний потолок одной операции (источник — appearance, чтобы админский макс не превысил) */
 const MAX_OPERATION_CENTS = MAX_MONEY_CENTS;
 
+/**
+ * P0-3: сериализация «прочитал→проверил→записал» по ключу.
+ * Очередь engine сериализует ОТДЕЛЬНЫЕ записи, но не весь цикл и не
+ * две таблицы (accounts+ledger+promo). Без этого два параллельных
+ * списания/промо дают потерю обновления/двойное начисление.
+ * Для демо — цепочки промисов по accountId/promo; для реальных денег —
+ * SQL-транзакция (см. шапку плана). Однопроцессно, как весь движок.
+ */
+const keyChains = new Map<string, Promise<void>>();
+
+async function withKeyLock<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const prev = keyChains.get(key) ?? Promise.resolve();
+  let release!: () => void;
+  const mine = new Promise<void>((res) => {
+    release = res;
+  });
+  keyChains.set(key, prev.then(() => mine));
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    release();
+    if (keyChains.get(key) === mine) keyChains.delete(key);
+  }
+}
+
+/** Деньги — по аккаунту; промо — по аккаунту+коду (два юзера один код — тоже серия). */
+function withAccount<T>(accountId: string, fn: () => Promise<T>): Promise<T> {
+  return withKeyLock(`acct:${accountId}`, fn);
+}
+
+function withPromo<T>(accountId: string, codeLower: string, fn: () => Promise<T>): Promise<T> {
+  return withKeyLock(`promo:${codeLower}`, () => withAccount(accountId, fn));
+}
+
 /** Операция для UI: вид + сумма + дата (+ код для промо) */
 export interface ProfileOperation {
   id: string;
@@ -165,28 +200,31 @@ export async function applyPromoCode(accountId: string, rawCode: string): Promis
   await ensurePromoSeeded();
 
   const code = rawCode.trim();
-  const promo = await db.promo.find((p) => p.codeLower === code.toLowerCase());
-  if (!promo || !promo.active) return { ok: false, error: "PROMO_INVALID" };
-  if (promo.usedByAccountIds.includes(accountId)) return { ok: false, error: "PROMO_USED" };
+  const codeLower = code.toLowerCase();
+  // P0-3: весь цикл под замком по коду+аккаунту (повторный запрос ждёт).
+  return withPromo(accountId, codeLower, async () => {
+    // Перечитываем ВНУТРИ замка: иначе два параллельных запроса видят одно.
+    const promo = await db.promo.find((p) => p.codeLower === codeLower);
+    if (!promo || !promo.active || promo.deleted) return { ok: false, error: "PROMO_INVALID" };
+    if (promo.usedByAccountIds.includes(accountId)) return { ok: false, error: "PROMO_USED" };
 
-  // Начисление: читаем-считаем-пишем. Окно гонки между двумя одновременными
-  // применениями ничтожно для этого масштаба (см. комментарий в engine.ts).
-  const account = await db.accounts.findById(accountId);
-  if (!account) return { ok: false, error: "PROMO_INVALID" };
-  const { balanceCents } = await ensureAccountExtras(account);
+    const account = await db.accounts.findById(accountId);
+    if (!account) return { ok: false, error: "PROMO_INVALID" };
+    const { balanceCents } = await ensureAccountExtras(account);
 
-  const nextBalance = balanceCents + promo.amountCents;
-  await db.accounts.update(accountId, { balanceCents: nextBalance });
-  await db.promo.update(promo.id, { usedByAccountIds: [...promo.usedByAccountIds, accountId] });
-  await db.ledger.insert({
-    accountId,
-    kind: "promo",
-    amountCents: promo.amountCents,
-    code: promo.code,
-    createdAt: new Date().toISOString(),
+    const nextBalance = balanceCents + promo.amountCents;
+    await db.accounts.update(accountId, { balanceCents: nextBalance });
+    await db.promo.update(promo.id, { usedByAccountIds: [...promo.usedByAccountIds, accountId] });
+    await db.ledger.insert({
+      accountId,
+      kind: "promo",
+      amountCents: promo.amountCents,
+      code: promo.code,
+      createdAt: new Date().toISOString(),
+    });
+
+    return { ok: true, balanceCents: nextBalance, amountCents: promo.amountCents, code: promo.code };
   });
-
-  return { ok: true, balanceCents: nextBalance, amountCents: promo.amountCents, code: promo.code };
 }
 
 export type MoneyResult =
@@ -201,62 +239,69 @@ function checkAmountCents(amountCents: number): boolean {
 /** Пополнение (демо: деньги "приходят" сразу, шлюза пока нет) */
 export async function depositFunds(accountId: string, amountCents: number): Promise<MoneyResult> {
   if (!checkAmountCents(amountCents)) return { ok: false, error: "INVALID_AMOUNT" };
-  const account = await db.accounts.findById(accountId);
-  if (!account) return { ok: false, error: "INVALID_AMOUNT" };
-  // Лимиты: сначала глобальные админа, потом личный минимум клиента.
-  // 0 = без лимита. Отдельного текста нет — фронт показывает общий INVALID_AMOUNT.
-  const site = await getSiteAppearance();
-  if (amountCents > site.maxDepositCents) return { ok: false, error: "INVALID_AMOUNT" };
-  const minDep = Math.max(
-    site.minDepositCents,
-    typeof account.minDepositCents === "number" ? account.minDepositCents : 0,
-  );
-  if (minDep > 0 && amountCents < minDep) {
-    return { ok: false, error: "INVALID_AMOUNT" };
-  }
+  // P0-3: читаем баланс и пишем под замком аккаунта.
+  return withAccount(accountId, async () => {
+    const account = await db.accounts.findById(accountId);
+    if (!account) return { ok: false, error: "INVALID_AMOUNT" };
+    // Лимиты: сначала глобальные админа, потом личный минимум клиента.
+    // 0 = без лимита. Отдельного текста нет — фронт показывает общий INVALID_AMOUNT.
+    const site = await getSiteAppearance();
+    if (site.maxDepositCents > 0 && amountCents > site.maxDepositCents)
+      return { ok: false, error: "INVALID_AMOUNT" };
+    const minDep = Math.max(
+      site.minDepositCents,
+      typeof account.minDepositCents === "number" ? account.minDepositCents : 0,
+    );
+    if (minDep > 0 && amountCents < minDep) {
+      return { ok: false, error: "INVALID_AMOUNT" };
+    }
 
-  const { balanceCents } = await ensureAccountExtras(account);
-  const nextBalance = balanceCents + amountCents;
-  await db.accounts.update(accountId, { balanceCents: nextBalance });
-  await db.ledger.insert({
-    accountId,
-    kind: "deposit",
-    amountCents,
-    code: null,
-    createdAt: new Date().toISOString(),
+    const { balanceCents } = await ensureAccountExtras(account);
+    const nextBalance = balanceCents + amountCents;
+    await db.accounts.update(accountId, { balanceCents: nextBalance });
+    await db.ledger.insert({
+      accountId,
+      kind: "deposit",
+      amountCents,
+      code: null,
+      createdAt: new Date().toISOString(),
+    });
+    return { ok: true, balanceCents: nextBalance };
   });
-  return { ok: true, balanceCents: nextBalance };
 }
 
 /** Вывод: проверяем достаточность средств до списания */
 export async function withdrawFunds(accountId: string, amountCents: number): Promise<MoneyResult> {
   if (!checkAmountCents(amountCents)) return { ok: false, error: "INVALID_AMOUNT" };
-  const account = await db.accounts.findById(accountId);
-  if (!account) return { ok: false, error: "INVALID_AMOUNT" };
-  // Лимиты как в пополнении: глобальные админа, потом личный минимум клиента
-  const site = await getSiteAppearance();
-  if (amountCents > site.maxWithdrawCents) return { ok: false, error: "INVALID_AMOUNT" };
-  const minWd = Math.max(
-    site.minWithdrawCents,
-    typeof account.minWithdrawCents === "number" ? account.minWithdrawCents : 0,
-  );
-  if (minWd > 0 && amountCents < minWd) {
-    return { ok: false, error: "INVALID_AMOUNT" };
-  }
+  return withAccount(accountId, async () => {
+    const account = await db.accounts.findById(accountId);
+    if (!account) return { ok: false, error: "INVALID_AMOUNT" };
+    // Лимиты как в пополнении: глобальные админа, потом личный минимум клиента
+    const site = await getSiteAppearance();
+    if (site.maxWithdrawCents > 0 && amountCents > site.maxWithdrawCents)
+      return { ok: false, error: "INVALID_AMOUNT" };
+    const minWd = Math.max(
+      site.minWithdrawCents,
+      typeof account.minWithdrawCents === "number" ? account.minWithdrawCents : 0,
+    );
+    if (minWd > 0 && amountCents < minWd) {
+      return { ok: false, error: "INVALID_AMOUNT" };
+    }
 
-  const { balanceCents } = await ensureAccountExtras(account);
-  if (balanceCents < amountCents) return { ok: false, error: "INSUFFICIENT_FUNDS" };
+    const { balanceCents } = await ensureAccountExtras(account);
+    if (balanceCents < amountCents) return { ok: false, error: "INSUFFICIENT_FUNDS" };
 
-  const nextBalance = balanceCents - amountCents;
-  await db.accounts.update(accountId, { balanceCents: nextBalance });
-  await db.ledger.insert({
-    accountId,
-    kind: "withdraw",
-    amountCents: -amountCents, // списания храним отрицательными (см. ledger.table.ts)
-    code: null,
-    createdAt: new Date().toISOString(),
+    const nextBalance = balanceCents - amountCents;
+    await db.accounts.update(accountId, { balanceCents: nextBalance });
+    await db.ledger.insert({
+      accountId,
+      kind: "withdraw",
+      amountCents: -amountCents, // списания храним отрицательными (см. ledger.table.ts)
+      code: null,
+      createdAt: new Date().toISOString(),
+    });
+    return { ok: true, balanceCents: nextBalance };
   });
-  return { ok: true, balanceCents: nextBalance };
 }
 
 /**
@@ -266,18 +311,20 @@ export async function withdrawFunds(accountId: string, amountCents: number): Pro
  */
 export async function bonusFunds(accountId: string, amountCents: number): Promise<MoneyResult> {
   if (!checkAmountCents(amountCents)) return { ok: false, error: "INVALID_AMOUNT" };
-  const account = await db.accounts.findById(accountId);
-  if (!account) return { ok: false, error: "INVALID_AMOUNT" };
+  return withAccount(accountId, async () => {
+    const account = await db.accounts.findById(accountId);
+    if (!account) return { ok: false, error: "INVALID_AMOUNT" };
 
-  const { balanceCents } = await ensureAccountExtras(account);
-  const nextBalance = balanceCents + amountCents;
-  await db.accounts.update(accountId, { balanceCents: nextBalance });
-  await db.ledger.insert({
-    accountId,
-    kind: "deposit",
-    amountCents,
-    code: "ADMIN_BONUS",
-    createdAt: new Date().toISOString(),
+    const { balanceCents } = await ensureAccountExtras(account);
+    const nextBalance = balanceCents + amountCents;
+    await db.accounts.update(accountId, { balanceCents: nextBalance });
+    await db.ledger.insert({
+      accountId,
+      kind: "deposit",
+      amountCents,
+      code: "ADMIN_BONUS",
+      createdAt: new Date().toISOString(),
+    });
+    return { ok: true, balanceCents: nextBalance };
   });
-  return { ok: true, balanceCents: nextBalance };
 }

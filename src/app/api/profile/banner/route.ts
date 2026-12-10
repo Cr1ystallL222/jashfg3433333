@@ -9,15 +9,18 @@ import "server-only";
 import { NextRequest } from "next/server";
 import { db, toPublicUser } from "@/server/db";
 import { getSessionUser } from "@/server/auth/session";
-import { checkRateLimit, clientIp } from "@/server/auth/rate-limit";
+import { checkRateLimit, clientIpFromHeaders, rateLimitedResponse } from "@/server/auth/rate-limit";
 import { profileError, profileOk } from "@/server/http";
+import { bodyTooLarge } from "@/server/guards";
 
 const MAX_LEN = 3 * 1024 * 1024; // 3MB base64
 const DATA_RE = /^data:image\/(png|jpe?g|gif|webp);base64,/i;
 
 export async function POST(req: NextRequest): Promise<Response> {
-  if (!checkRateLimit(`profile-banner:${clientIp(req.headers.get("x-forwarded-for"))}`, 20, 60_000)) {
-    return profileError("TOO_MANY_REQUESTS");
+  if (bodyTooLarge(req, 4 * 1024 * 1024)) return profileError("INVALID_AMOUNT", "image");
+  const ip = clientIpFromHeaders(req.headers);
+  if (!checkRateLimit(`profile-banner:${ip}`, 20, 60_000)) {
+    return rateLimitedResponse((c) => profileError(c), 60_000);
   }
   const user = await getSessionUser();
   if (!user) return profileError("UNAUTHORIZED");

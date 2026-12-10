@@ -22,7 +22,8 @@ import { NextRequest } from "next/server";
 import { db } from "@/server/db";
 import { hashPassword, verifyPassword } from "@/server/auth/password";
 import { createSessionToken, setSessionCookie } from "@/server/auth/session";
-import { checkRateLimit, clientIp } from "@/server/auth/rate-limit";
+import { checkRateLimit, clientIpFromHeaders, rateLimitedResponse } from "@/server/auth/rate-limit";
+import { clientIp } from "@/server/auth/rate-limit";
 import { ensureAccountOrigin } from "@/server/geo";
 import { logEvent } from "@/server/log";
 import { authError, authOk } from "@/server/http";
@@ -37,9 +38,11 @@ interface LoginBody {
 }
 
 export async function POST(req: NextRequest): Promise<Response> {
-  // 1. Лимит строже, чем на регистрацию: 20 попыток/минуту (анти-брутфорс)
-  if (!checkRateLimit(`login:${clientIp(req.headers.get("x-forwarded-for"))}`, 20, 60_000)) {
-    return authError("TOO_MANY_REQUESTS");
+  // 1. Лимит строже, чем на регистрацию: 20 попыток/минуту (анти-брутфорс).
+  // P1-4: до дорогой работы (scrypt), по IP; ниже — второй контур по аккаунту.
+  const ip = clientIpFromHeaders(req.headers);
+  if (!checkRateLimit(`login:${ip}`, 20, 60_000)) {
+    return rateLimitedResponse((c) => authError(c), 60_000);
   }
 
   let body: LoginBody;
@@ -52,6 +55,8 @@ export async function POST(req: NextRequest): Promise<Response> {
   const identifier = typeof body.identifier === "string" ? body.identifier.trim() : "";
   const password = typeof body.password === "string" ? body.password : "";
   if (identifier === "" || password === "") return authError("REQUIRED");
+  // P1-5: длины до scrypt и поиска (очень длинный ввод = CPU/память).
+  if (identifier.length > 254 || password.length > 128) return authError("INVALID_CREDENTIALS");
 
   try {
     // 2. Поиск аккаунта (email или логин, case-insensitive)
@@ -69,10 +74,16 @@ export async function POST(req: NextRequest): Promise<Response> {
       return authError("INVALID_CREDENTIALS");
     }
 
+    // P1-4: второй контур — по аккаунту (одна сеть не блокирует друг друга,
+    // но один логин не перебирают с разных IP безнаказанно).
+    if (!checkRateLimit(`login-acct:${account.id}`, 30, 60_000)) {
+      return rateLimitedResponse((c) => authError(c), 60_000);
+    }
+
     // 4. Порядок: новая сессия + cookie.
     // Пароль сошёлся — provider известен точно: добиваем статистику
     // старым аккаунтам (у новых поля уже с регистрации).
-    await ensureAccountOrigin(account, "password", req.headers, clientIp(req.headers.get("x-forwarded-for")));
+    await ensureAccountOrigin(account, "password", req.headers, clientIpFromHeaders(req.headers));
     const token = await createSessionToken(account.id);
     await setSessionCookie(token);
     void logEvent("auth", "login ok", { id: account.id });

@@ -11,9 +11,9 @@ next-env.d.ts
 .env*.local
 
 # Кеш file_id баннера Telegram-бота (пересоздаётся сам при /start)
-telegram-bot/.banner_cache.json
+support-bot/.banner_cache.json
 # Добавленные через панель админы бота (остаются системные из .env)
-telegram-bot/admins.json
+support-bot/admins.json
 
 # Файловая БД: сами данные не коммитим (там хеши паролей!),
 # структуру папки держим через data/.gitkeep
@@ -35,3 +35,8 @@ __pycache__/
 
 # TS
 *.tsbuildinfo
+
+# Локальные скриншоты/записи
+screenshots/
+
+

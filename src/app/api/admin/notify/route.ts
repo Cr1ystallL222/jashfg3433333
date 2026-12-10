@@ -13,7 +13,7 @@ import { NextRequest } from "next/server";
 import { db } from "@/server/db";
 import type { NotificationSeverity } from "@/server/db/notifications.table";
 import { getSessionUser } from "@/server/auth/session";
-import { isAdminEmail } from "@/server/auth/admin";
+import { isAdminAccount } from "@/server/auth/admin";
 import { translateNotify } from "@/server/translate";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +24,8 @@ const BODY_MAX = 500;
 
 export async function POST(req: NextRequest): Promise<Response> {
   const user = await getSessionUser();
-  if (!isAdminEmail(user?.email)) return new Response(null, { status: 404 });
+  const full = user ? await db.accounts.findById(user.id) : undefined;
+  if (!isAdminAccount(full)) return new Response(null, { status: 404 });
 
   let body: { id?: unknown; severity?: unknown; title?: unknown; body?: unknown };
   try {
@@ -47,17 +48,27 @@ export async function POST(req: NextRequest): Promise<Response> {
   try {
     const target = await db.accounts.findById(id);
     if (!target) return Response.json({ ok: false, code: "NOT_FOUND" }, { status: 404 });
-    // Автоперевод заголовка+тела (best-effort: не вышло — уйдёт оригинал)
-    const i18n = await translateNotify(title, text);
+    // №4: чек сразу — вставляем оригинал и отвечаем, перевод догоняет фоном.
+    // Юзер видит уведомление мгновенно (на своём языке — оригинал RU),
+    // переводы появляются при следующем опросе ленты.
     const row = await db.notifications.insert({
       accountId: id,
       kind: "custom",
       title,
       body: text,
       severity: body.severity as NotificationSeverity,
-      i18n: Object.keys(i18n).length > 0 ? i18n : undefined,
       createdAt: new Date().toISOString(),
     });
+    void (async () => {
+      try {
+        const i18n = await translateNotify(title, text);
+        if (Object.keys(i18n).length > 0) {
+          await db.notifications.update(row.id, { i18n });
+        }
+      } catch {
+        /* best-effort — оригинал уже у юзера */
+      }
+    })();
     return Response.json({ ok: true, notification: { id: row.id } });
   } catch (e) {
     console.error("[admin/notify] failed:", e);

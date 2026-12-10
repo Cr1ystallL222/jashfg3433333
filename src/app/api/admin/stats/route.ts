@@ -14,14 +14,17 @@ import "server-only";
 
 import { db } from "@/server/db";
 import { getSessionUser } from "@/server/auth/session";
-import { isAdminEmail } from "@/server/auth/admin";
+import { isAdminAccount } from "@/server/auth/admin";
 
 export const dynamic = "force-dynamic";
 
+const NO_STORE = { "Cache-Control": "private, no-store, must-revalidate" } as const;
+
 export async function GET(): Promise<Response> {
   const user = await getSessionUser();
-  if (!isAdminEmail(user?.email)) {
-    return new Response(null, { status: 404 });
+  const full = user ? await db.accounts.findById(user.id) : undefined;
+  if (!isAdminAccount(full)) {
+    return new Response(null, { status: 404, headers: { ...NO_STORE } });
   }
   try {
     const all = await db.accounts.all();
@@ -67,9 +70,9 @@ export async function GET(): Promise<Response> {
       .slice(0, 10);
     if (unknownCountry > 0) stats.countries.push({ country: null, count: unknownCountry });
 
-    return Response.json({ ok: true, stats });
+    return Response.json({ ok: true, stats }, { headers: { ...NO_STORE } });
   } catch (e) {
     console.error("[admin/stats] failed:", e);
-    return Response.json({ ok: false }, { status: 500 });
+    return Response.json({ ok: false }, { status: 500, headers: { ...NO_STORE } });
   }
 }

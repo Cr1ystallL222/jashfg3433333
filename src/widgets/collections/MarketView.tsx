@@ -882,6 +882,52 @@ export function MarketView() {
                 </div>
               </div>
             </div>
+            <div className={layout.divider} />
+          </>
+        ) : null}
+
+        {!isTokens ? (
+          <>
+          <button
+            type="button"
+            className={layout.sectionTitle}
+            onClick={() => setChainsOpen((v) => !v)}
+            aria-expanded={chainsOpen}
+            style={{ background: "none", border: "none", padding: 0, cursor: "pointer", width: "100%" }}
+          >
+            {t("market.chains")}{" "}
+            <span style={{ display: "inline-flex", transform: chainsOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s ease" }}>
+              <Icon name="chevDown" size={12} />
+            </span>
+          </button>
+          <div className={`${layout.collapse} ${chainsOpen ? layout.collapseOpen : ""}`}>
+            <div className={layout.collapseInner}>
+              <div className={layout.chainSearchWrap}>
+                <span className={layout.chainSearchIcon}>
+                  <Icon name="search" size={14} />
+                </span>
+                <input
+                  className={layout.chainSearch}
+                  placeholder={t("market.searchChains")}
+                  value={chainSearch}
+                  onChange={(e) => setChainSearch(e.target.value)}
+                />
+              </div>
+              <div className={layout.chainList}>
+                {["All", ...chainsFiltered].map((c) => (
+                  <button
+                    key={c}
+                    className={`${layout.chainPill} ${chainFilter === c ? layout.chainPillActive : ""}`}
+                    onClick={() => setChainFilter(c)}
+                  >
+                    {c !== "All" ? <ChainIcon name={c} url={chainIconUrl(c)} /> : null}
+                    {c === "All" ? t("market.all") : c}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className={layout.divider} />
           </>
         ) : null}
 
@@ -990,7 +1036,7 @@ export function MarketView() {
                     <select
                       value={floorCurrency}
                       onChange={(e) => setFloorCurrency(e.target.value)}
-                      style={{ width: "100%", height: 36, borderRadius: 8, border: "1px solid #1e1e20", background: "#0f0f12", color: "#fff", padding: "0 32px 0 12px", appearance: "none" }}
+                      className={layout.fieldInput}
                     >
                       <option value="ETH">ETH</option>
                       <option value="SOL">SOL</option>
@@ -999,11 +1045,27 @@ export function MarketView() {
                     <span style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", color: "#6a6a6e" }}><Icon name="chevDown" size={12} /></span>
                   </div>
                   <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    <input placeholder={t("market.min")} value={floorMin} onChange={(e) => setFloorMin(e.target.value)} style={{ flex: 1, height: 36, borderRadius: 8, border: "1px solid #1e1e20", background: "#0f0f12", color: "#fff", padding: "0 10px" }} />
+                    <input placeholder={t("market.min")} value={floorMin} onChange={(e) => setFloorMin(e.target.value)} className={layout.fieldInput} style={{ flex: 1, minWidth: 0, padding: "0 10px" }} />
                     <span style={{ color: "#6a6a6e", fontSize: 13 }}>{t("market.toWord")}</span>
-                    <input placeholder={t("market.max")} value={floorMax} onChange={(e) => setFloorMax(e.target.value)} style={{ flex: 1, height: 36, borderRadius: 8, border: "1px solid #1e1e20", background: "#0f0f12", color: "#fff", padding: "0 10px" }} />
+                    <input placeholder={t("market.max")} value={floorMax} onChange={(e) => setFloorMax(e.target.value)} className={layout.fieldInput} style={{ flex: 1, minWidth: 0, padding: "0 10px" }} />
                   </div>
-                  <button onClick={() => setFloorApplied({ cur: floorCurrency, min: floorMin, max: floorMax })} style={{ height: 36, borderRadius: 999, border: "1px solid #26272D", background: "#1B1D1F", color: "#fff", fontWeight: 500, cursor: "pointer" }}>{t("market.apply")}</button>
+                  <button
+                    onClick={() => setFloorApplied({ cur: floorCurrency, min: floorMin, max: floorMax })}
+                    disabled={
+                      floorMin === (floorApplied?.min ?? "") &&
+                      floorMax === (floorApplied?.max ?? "") &&
+                      floorCurrency === (floorApplied?.cur ?? "ETH")
+                    }
+                    className={`${layout.applyBtn} ${
+                      floorMin !== (floorApplied?.min ?? "") ||
+                      floorMax !== (floorApplied?.max ?? "") ||
+                      floorCurrency !== (floorApplied?.cur ?? "ETH")
+                        ? layout.applyReady
+                        : ""
+                    }`}
+                  >
+                    {t("market.apply")}
+                  </button>
                 </div>
               </div>
             </div>
@@ -1023,7 +1085,7 @@ export function MarketView() {
             <div className={`${layout.collapse} ${topOfferOpen ? layout.collapseOpen : ""}`}>
               <div className={layout.collapseInner}>
                 <div style={{ position: "relative", marginTop: 8 }}>
-                  <select style={{ width: "100%", height: 36, borderRadius: 8, border: "1px solid #1e1e20", background: "#0f0f12", color: "#6a6a6e", padding: "0 32px 0 12px", appearance: "none" }}>
+                  <select className={`${layout.fieldInput} ${layout.fieldDim}`}>
                     <option>{t("market.anyWord")}</option>
                   </select>
                   <span style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", color: "#6a6a6e" }}><Icon name="chevDown" size={12} /></span>
@@ -1056,14 +1118,13 @@ export function MarketView() {
             <div className={`${layout.collapse} ${metadataOpen ? layout.collapseOpen : ""}`}>
               <div className={layout.collapseInner}>
                 <div style={{ position: "relative", marginTop: 8 }}>
-                  <select style={{ width: "100%", height: 36, borderRadius: 8, border: "1px solid #1e1e20", background: "#0f0f12", color: "#6a6a6e", padding: "0 32px 0 12px", appearance: "none" }}>
+                  <select className={`${layout.fieldInput} ${layout.fieldDim}`}>
                     <option>{t("market.anyWord")}</option>
                   </select>
                   <span style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", color: "#6a6a6e" }}><Icon name="chevDown" size={12} /></span>
                 </div>
               </div>
             </div>
-            <div className={layout.divider} style={{ marginBottom: 0 }} />
           </>
         )}
 
@@ -1122,49 +1183,6 @@ export function MarketView() {
           </>
         ) : null}
 
-        {!isTokens ? (
-          <>
-        <button
-          type="button"
-          className={layout.sectionTitle}
-          onClick={() => setChainsOpen((v) => !v)}
-          aria-expanded={chainsOpen}
-          style={{ background: "none", border: "none", padding: 0, cursor: "pointer", width: "100%" }}
-        >
-          {t("market.chains")}{" "}
-          <span style={{ display: "inline-flex", transform: chainsOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s ease" }}>
-            <Icon name="chevDown" size={12} />
-          </span>
-        </button>
-        <div className={`${layout.collapse} ${chainsOpen ? layout.collapseOpen : ""}`}>
-          <div className={layout.collapseInner}>
-            <div className={layout.chainSearchWrap}>
-              <span className={layout.chainSearchIcon}>
-                <Icon name="search" size={14} />
-              </span>
-              <input
-                className={layout.chainSearch}
-                placeholder={t("market.searchChains")}
-                value={chainSearch}
-                onChange={(e) => setChainSearch(e.target.value)}
-              />
-            </div>
-        <div className={layout.chainList}>
-          {["All", ...chainsFiltered].map((c) => (
-            <button
-              key={c}
-              className={`${layout.chainPill} ${chainFilter === c ? layout.chainPillActive : ""}`}
-              onClick={() => setChainFilter(c)}
-            >
-              {c !== "All" ? <ChainIcon name={c} url={chainIconUrl(c)} /> : null}
-              {c === "All" ? t("market.all") : c}
-            </button>
-          ))}
-        </div>
-          </div>
-        </div>
-          </>
-        ) : null}
         </div>
       </aside>
       <div

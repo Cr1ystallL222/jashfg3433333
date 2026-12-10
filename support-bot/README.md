@@ -12,7 +12,7 @@
 ## 2. Запустить бота
 
 ```bash
-cd telegram-bot
+cd support-bot
 pip install -r requirements.txt
 
 # Windows:
@@ -108,7 +108,7 @@ SUPPORT_API_SECRET=общий_секрет_с_ботом # тот же, что S
 ## Файлы
 
 ```
-telegram-bot/
+support-bot/
   bot.py            # точка входа: polling + register_handlers (логики нет)
   config.py         # .env + пути (SUPPORT_JSON, BANNER_IMG) + settings
   access.py         # is_admin / deny_text (системные + добавленные)
@@ -139,3 +139,5 @@ telegram-bot/
 
 - Закрытие тикетов из Telegram: команда `/close` реплаем (статус `closed`).
 - Черновик ответа в самом уведомлении (кнопка «Ответить» через inline).
+
+

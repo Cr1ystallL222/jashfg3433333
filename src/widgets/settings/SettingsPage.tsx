@@ -624,10 +624,17 @@ export function SettingsPage() {
   const { user, loading } = useSession();
   const params = useSearchParams();
   // Query главнее: явная ссылка ?section= всегда побеждает запомненное.
-  // useState-инициализатор читает localStorage один раз (на сервере — null,
-  // там всё равно рендерится Suspense-фолбэк, рассинхрона гидрации нет).
-  const [last] = useState<string | null>(() => readLastSection());
-  const section = sectionFrom(params.get("section") ?? last);
+  // Запомненное читаем ТОЛЬКО после маунта: сервер localStorage не видит
+  // и рисует дефолт — первый клиентский рендер обязан совпасть с сервером,
+  // иначе гидрация падает (разные active-ссылки). Переключение на
+  // запомненный раздел происходит эффектом уже после гидрации.
+  const [last, setLast] = useState<string | null>(null);
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    setLast(readLastSection());
+    setRestored(true);
+  }, []);
+  const section = sectionFrom(params.get("section") ?? (restored ? last : null));
 
   // Запоминаем каждый показанный раздел — повторный вход без query вернёт сюда
   useEffect(() => {

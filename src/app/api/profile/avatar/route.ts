@@ -13,15 +13,19 @@ import "server-only";
 import { NextRequest } from "next/server";
 import { db, toPublicUser } from "@/server/db";
 import { getSessionUser } from "@/server/auth/session";
-import { checkRateLimit, clientIp } from "@/server/auth/rate-limit";
+import { checkRateLimit, clientIpFromHeaders, rateLimitedResponse } from "@/server/auth/rate-limit";
 import { profileError, profileOk } from "@/server/http";
+import { bodyTooLarge } from "@/server/guards";
 
 const MAX_LEN = 2 * 1024 * 1024; // 2MB base64 без префикса
 const DATA_RE = /^data:image\/(png|jpe?g|gif|webp);base64,/i;
 
 export async function POST(req: NextRequest): Promise<Response> {
-  if (!checkRateLimit(`profile-avatar:${clientIp(req.headers.get("x-forwarded-for"))}`, 20, 60_000)) {
-    return profileError("TOO_MANY_REQUESTS");
+  // P1-5: не читаем многомегабайтное тело до лимита: Content-Length + MIME.
+  if (bodyTooLarge(req, 3 * 1024 * 1024)) return profileError("INVALID_AMOUNT", "image");
+  const ip = clientIpFromHeaders(req.headers);
+  if (!checkRateLimit(`profile-avatar:${ip}`, 20, 60_000)) {
+    return rateLimitedResponse((c) => profileError(c), 60_000);
   }
   const user = await getSessionUser();
   if (!user) return profileError("UNAUTHORIZED");
@@ -44,11 +48,18 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (typeof raw !== "string" || !DATA_RE.test(raw)) {
     return profileError("INVALID_AMOUNT", "image");
   }
-  // Длина без data:-префикса (чистый base64)
+  // Длина без data:-префикса (чистый base64).
+  // P1-5: проверяем фактические байты, а не только длину строки:
+  // base64 4/3 overhead → 2MB base64 ≈ 1.5MB байт. Декодировать целиком
+  // дорого — режем по длине + проверяем алфавит.
   const base64 = raw.replace(DATA_RE, "");
   if (base64.length > MAX_LEN || base64.length % 4 !== 0) {
     return profileError("INVALID_AMOUNT", "image");
   }
+  if (!/^[A-Za-z0-9+/=]+$/.test(base64.slice(0, 1024) + base64.slice(-1024))) {
+    return profileError("INVALID_AMOUNT", "image");
+  }
+  // TODO(масштаб): не держать base64 в accounts.json — файл/object storage + URL.
 
   try {
     const updated = await db.accounts.update(user.id, { avatarImage: raw });

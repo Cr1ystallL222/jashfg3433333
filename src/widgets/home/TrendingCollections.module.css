@@ -1,0 +1,111 @@
+/**
+ * Лента Trending Collections (см. TrendingCollections.tsx):
+ * двухстрочный горизонтальный скролл на всех ширинах.
+ */
+.sec {
+  min-width: 0;
+  margin-top: -6px;
+}
+.secTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 400;
+}
+.secSub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.grid {
+  display: grid;
+  grid-template-columns: none;
+  grid-template-rows: repeat(2, 82px);
+  grid-auto-flow: column;
+  grid-auto-columns: 300px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  gap: 12px;
+  margin-top: 16px;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.grid::-webkit-scrollbar {
+  display: none;
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  scroll-snap-align: start;
+  height: 82px;
+  padding: 0 16px 0 0;
+  box-sizing: border-box;
+  border: 1px solid #2d2c2e;
+  border-radius: var(--radius-l);
+  background: #1c1c1d;
+}
+.cardInactive {
+  opacity: 0.32;
+}
+.icon {
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #acadae;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+:global(html.light) .card {
+  background: #fff;
+  border-color: #e5e7eb;
+}
+@media (max-width: 700px) {
+  /* Порядок в мобильной ленте задаёт проп mobileOrder */
+  .sec {
+    order: var(--m-order, 8);
+    min-width: 0;
+  }
+  .grid {
+    grid-auto-columns: min(300px, calc(100vw - 64px));
+    margin: 16px -16px 0;
+    padding: 0 16px 4px 20px;
+    scroll-padding-inline-start: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid {
+    scroll-behavior: auto;
+  }
+}

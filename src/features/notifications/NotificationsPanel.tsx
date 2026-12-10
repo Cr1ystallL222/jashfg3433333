@@ -92,19 +92,19 @@ export function NotificationsPanel({ onClose }: { onClose: () => void }) {
   }, []);
 
   // Блокировка скролла фона + закрытие по Escape + чистка таймера.
-  // Лочим И html, И body: одного body хрому мало — документ крутится через html.
+  // Лочим ТОЛЬКО body: лок documentElement пересоздаёт скролл-контейнер
+  // вьюпорта — мобильный Chrome при этом дёргает URL-бар/пересчитывает
+  // залипшую шапку, и она мигает (видно только когда проскроллено).
+  // Цепочка скролла заперта через overscroll-behavior в CSS.
   useEffect(() => {
     const prevBody = document.body.style.overflow;
-    const prevHtml = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") startCloseRef.current();
     };
     document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prevBody;
-      document.documentElement.style.overflow = prevHtml;
       document.removeEventListener("keydown", onKey);
       if (exitTimer.current !== null) window.clearTimeout(exitTimer.current);
     };

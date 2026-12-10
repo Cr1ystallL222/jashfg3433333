@@ -162,13 +162,31 @@ export function normalizeAppearance(raw: unknown): SiteAppearance {
   };
 }
 
-/** Дефолты для SSR: файл может отсутствовать — тогда заводские. */
+/**
+ * Дефолты для SSR: файл может отсутствовать — тогда заводские.
+ * P2-8: таблица уже в памяти engine (дискового чтения нет), но частые
+ * вызовы за один запрос (layout+роуты+лог) мемоизируем на 5с, чтобы не
+ * дёргать normalize. Смена темы админом видна максимум через 5с — ок.
+ * Личный HTML при этом НЕ кешируем (layout персонализирован cookie/сессией).
+ */
+let appearanceMemo: { at: number; value: SiteAppearance } | null = null;
+const APPEARANCE_MEMO_MS = 5_000;
+
 export async function getSiteAppearance(): Promise<SiteAppearance> {
+  const now = Date.now();
+  if (appearanceMemo && now - appearanceMemo.at < APPEARANCE_MEMO_MS) return appearanceMemo.value;
   try {
-    return normalizeAppearance(await appearanceTable.findById(APPEARANCE_ID));
+    const value = normalizeAppearance(await appearanceTable.findById(APPEARANCE_ID));
+    appearanceMemo = { at: now, value };
+    return value;
   } catch {
     return defaultAppearance();
   }
+}
+
+/** Инвалидация мемоизации после PUT (админка видит сразу). */
+export function invalidateAppearanceMemo(): void {
+  appearanceMemo = null;
 }
 
 /** Какую тему рисовать на сервере (куки уже прочитаны в layout) */

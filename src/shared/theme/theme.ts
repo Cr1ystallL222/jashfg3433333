@@ -25,6 +25,13 @@ export function isTheme(value: unknown): value is Theme {
 export const THEME_MANUAL_COOKIE = "opensea-theme-manual";
 
 /**
+ * Маркер системной темы (`=1` — следовать за ОС через
+ * `prefers-color-scheme`, ручной выбор и автотема по часам не трогают).
+ * Ставится третьей кнопкой (половинка) в статус-строке.
+ */
+export const THEME_SYSTEM_COOKIE = "opensea-theme-system";
+
+/**
  * Заводская тема — была зашита в код до админских дефолтов.
  * Нужна для миграции: кука `opensea-theme` без флага и со значением,
  * отличным от заводского, означает ручной выбор, сделанный до переезда

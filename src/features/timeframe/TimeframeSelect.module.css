@@ -1,0 +1,87 @@
+/**
+ * Компактный селект таймфрейма: кнопка-пилюля + выпавшее меню.
+ */
+.wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  border-color: var(--border-soft);
+}
+
+.chev {
+  display: inline-flex;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+
+.chevOpen {
+  transform: rotate(180deg);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  min-width: 84px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #141415;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* `:global` — класс light висит на <html> вне модулей */
+:global(html.light) .menu {
+  background: #fff;
+  border-color: #e5e7eb;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+}
+
+.opt {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.opt:hover {
+  background: #1b1d1f;
+  color: var(--text);
+}
+
+/* Выбранный пункт специально не подсвечиваем — только ховер.
+   Класс оставлен для aria-selected (доступность). */
+.optActive {
+  background: transparent;
+}

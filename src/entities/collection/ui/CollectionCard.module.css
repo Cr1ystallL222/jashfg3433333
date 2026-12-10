@@ -65,3 +65,70 @@
   font-size: 13px;
   color: var(--muted);
 }
+.change {
+  display: none;
+}
+/* Постер: баннер на всю плашку, текст поверх снизу (все ширины) */
+.poster {
+  position: relative;
+  height: 200px;
+}
+.poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 40%, var(--poster-shade));
+  pointer-events: none;
+}
+.poster .banner {
+  height: 100%;
+}
+.poster .body {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 12px;
+  color: var(--poster-text);
+}
+.poster .body > :first-child {
+  display: none;
+}
+.poster .name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.poster .floor {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--poster-text);
+  white-space: nowrap;
+}
+.poster .change {
+  display: inline-flex;
+}
+.mutedCard {
+  opacity: 0.32;
+  transition: opacity 0.45s ease;
+}
+.card {
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease,
+    opacity 0.45s ease;
+}
+
+@media (max-width: 700px) {
+  .poster {
+    height: 219px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mutedCard {
+    transition: none;
+  }
+}

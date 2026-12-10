@@ -27,6 +27,14 @@ body {
 
 html {
   scrollbar-gutter: stable;
+  /* Плавный скролл к якорям (карточки Академии и т.п.) */
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -76,6 +84,33 @@ input[type="search"]::-webkit-search-cancel-button {
   outline-offset: 2px;
 }
 
+/* Плавная смена темы: ThemeProvider вешает `theme-fade` на <html> на ~450мс
+   при переключении — цвета (через CSS-переменные) перетекают, а не щёлкают.
+   Класс снимается сам; при первой загрузке его нет — вспышки тоже нет. */
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  /* transform/box-shadow — чтобы свитч темы (ручка, иконки) не щёлкал,
+     пока висит fade: его собственные transition перекрыты этим правилом */
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.12s ease,
+    fill 0.18s ease,
+    stroke 0.18s ease,
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.18s ease,
+    opacity 0.15s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-fade *,
+  html.theme-fade *::before,
+  html.theme-fade *::after {
+    transition: none !important;
+  }
+}
+
 /* Контейнер страницы — единый для всех разделов */
 .container {
   width: 100%;
@@ -90,11 +125,23 @@ input[type="search"]::-webkit-search-cancel-button {
   }
 }
 
+/* Шапка fixed — компенсируем её высоту сверху, иначе контент уедет под неё */
+.app-shell {
+  padding-top: var(--header-h);
+}
 /* Сдвиг всего приложения на ширину свёрнутой десктопной плашки.
    Раскрытый сайдбар ложится поверх (fixed + z-index), сдвигать
    контент под него не нужно — как в оригинале. */
 @media (min-width: 1024px) {
   .app-shell {
     padding-left: var(--sidebar-w);
+    /* Нижняя статус-строка fixed — контент не уезжает под неё */
+    padding-bottom: var(--statusbar-h);
+  }
+}
+/* На мобиле статус-строка тоже висит снизу */
+@media (max-width: 1023px) {
+  .app-shell {
+    padding-bottom: var(--statusbar-h);
   }
 }

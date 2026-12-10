@@ -11,6 +11,12 @@
  */
 import type { Token } from "./types";
 
+/**
+ * Заглушка-картинка мока: без неё главная фильтрует моки без imageUrl
+ * и секция пустеет при бане биржи. picsum уже разрешён в next.config.
+ */
+const mockImg = (slug: string) => `https://picsum.photos/seed/opensea-token-${slug}/96/96`;
+
 export const mockTokens: Token[] = [
   {
     slug: "catecoin",
@@ -21,6 +27,7 @@ export const mockTokens: Token[] = [
     spark: [12, 14, 11, 15, 13, 18, 17, 22, 21, 26],
     chain: "ethereum",
     verified: true,
+    imageUrl: mockImg("catecoin"),
   },
   {
     slug: "stonk",
@@ -31,6 +38,7 @@ export const mockTokens: Token[] = [
     spark: [26, 24, 25, 21, 22, 18, 19, 15, 16, 13],
     chain: "solana",
     verified: false,
+    imageUrl: mockImg("stonk"),
   },
   {
     slug: "bonk",
@@ -41,6 +49,7 @@ export const mockTokens: Token[] = [
     spark: [18, 22, 16, 20, 14, 19, 15, 21, 13, 17],
     chain: "solana",
     verified: true,
+    imageUrl: mockImg("bonk"),
   },
   {
     slug: "pons",
@@ -51,6 +60,7 @@ export const mockTokens: Token[] = [
     spark: [10, 12, 11, 14, 13, 15, 14, 17, 19, 22],
     chain: "base",
     verified: true,
+    imageUrl: mockImg("pons"),
   },
   {
     slug: "collector-crypt",
@@ -61,6 +71,7 @@ export const mockTokens: Token[] = [
     spark: [5, 6, 6, 8, 9, 12, 14, 18, 24, 30],
     chain: "ethereum",
     verified: false,
+    imageUrl: mockImg("collector-crypt"),
   },
   {
     slug: "bike-tyson",
@@ -71,6 +82,7 @@ export const mockTokens: Token[] = [
     spark: [20, 22, 18, 19, 15, 16, 12, 14, 11, 12],
     chain: "polygon",
     verified: false,
+    imageUrl: mockImg("bike-tyson"),
   },
   {
     slug: "fuego",
@@ -81,6 +93,7 @@ export const mockTokens: Token[] = [
     spark: [16, 17, 15, 16, 14, 15, 14, 13, 14, 13],
     chain: "avalanche",
     verified: true,
+    imageUrl: mockImg("fuego"),
   },
   {
     slug: "sight-genesis",
@@ -91,6 +104,7 @@ export const mockTokens: Token[] = [
     spark: [8, 9, 11, 10, 13, 15, 14, 18, 20, 24],
     chain: "arbitrum",
     verified: true,
+    imageUrl: mockImg("sight-genesis"),
   },
 ];
 

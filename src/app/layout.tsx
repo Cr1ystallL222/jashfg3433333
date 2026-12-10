@@ -16,7 +16,7 @@ import { ThemeProvider } from "@/shared/theme/ThemeProvider";
 // LANG_COOKIE / THEME_COOKIE — из чистых модулей без "use client" ( НЕ из
 // провайдеров: сервер видит из "use client"-модулей только прокси, не значения).
 import { LANG_COOKIE } from "@/shared/i18n/dictionaries";
-import { THEME_COOKIE, THEME_MANUAL_COOKIE } from "@/shared/theme/theme";
+import { THEME_COOKIE, THEME_MANUAL_COOKIE, THEME_SYSTEM_COOKIE } from "@/shared/theme/theme";
 import { accentVars, ACCENT_COOKIE, ACCENT_MANUAL_COOKIE } from "@/shared/accent/accent";
 import { CURRENCY_COOKIE, isCurrency } from "@/shared/config/currencies";
 import { CurrencyProvider } from "@/shared/currency/CurrencyProvider";
@@ -31,6 +31,7 @@ import { PageTransition } from "@/shared/ui/PageTransition";
 import { Header } from "@/widgets/Header";
 import { Sidebar } from "@/widgets/Sidebar";
 import { FooterSlot } from "@/widgets/FooterSlot";
+import { StatusBar } from "@/widgets/StatusBar";
 import { siteConfig } from "@/shared/config/site";
 import "@/shared/styles/globals.css";
 
@@ -89,7 +90,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // работает до React. Встройки — только валидированные примитивы из БД.
   const autoInit =
     `(function(){try{var m=document.cookie.split('; ').some(function(p){return p==='${THEME_MANUAL_COOKIE}=1'});` +
-    `if(m)return;var c=${JSON.stringify({ auto: appearance.autoThemeEnabled, ds: appearance.dayStart, de: appearance.dayEnd })};` +
+    `if(m)return;` +
+    // Системный режим — тема ОС до первого кадра (без вспышки дефолта)
+    `var s=document.cookie.split('; ').some(function(p){return p==='${THEME_SYSTEM_COOKIE}=1'});` +
+    `if(s){var sys=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches;` +
+    `document.documentElement.classList.toggle('light',!!sys);` +
+    `document.documentElement.classList.toggle('dark',!sys);return;}` +
+    `var c=${JSON.stringify({ auto: appearance.autoThemeEnabled, ds: appearance.dayStart, de: appearance.dayEnd })};` +
     `if(!c.auto||c.ds===c.de)return;var h=new Date().getHours();` +
     `var l=c.ds<c.de?(h>=c.ds&&h<c.de):(h>=c.ds||h<c.de);` +
     `document.documentElement.classList.toggle('light',l);` +
@@ -152,6 +159,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <PageTransition>{children}</PageTransition>
             </main>
             <FooterSlot />
+            {/* Нижняя статус-строка (только ПК, fixed) */}
+            <StatusBar />
           </div>
           </AuthSessionProvider>
           </CurrencyProvider>

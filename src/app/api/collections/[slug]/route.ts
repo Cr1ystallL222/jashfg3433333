@@ -15,10 +15,20 @@ export async function GET(
   try {
     const { slug } = await params;
     const collection = await getCollectionServer(slug);
-    if (!collection) return Response.json({ ok: false }, { status: 404 });
-    return Response.json({ ok: true, collection });
+    if (!collection)
+      return Response.json(
+        { ok: false },
+        { status: 404, headers: { "Cache-Control": "private, no-store, must-revalidate" } },
+      );
+    return Response.json(
+      { ok: true, collection },
+      { headers: { "Cache-Control": "public, s-maxage=180, stale-while-revalidate=600" } },
+    );
   } catch (e) {
     console.error("[api/collections/slug] failed:", e);
-    return Response.json({ ok: false }, { status: 500 });
+    return Response.json(
+      { ok: false },
+      { status: 500, headers: { "Cache-Control": "private, no-store, must-revalidate" } },
+    );
   }
 }

@@ -1,4 +1,4 @@
-"""Конфиг бота: читает telegram-bot/.env (рядом с этим файлом).
+"""Конфиг бота: читает support-bot/.env (рядом с этим файлом).
 
 Обязательно: BOT_TOKEN (от @BotFather).
 Желательно: ADMIN_IDS (кому доступны команды, через запятую).
@@ -40,3 +40,4 @@ class Settings:
 
 
 settings = Settings()
+

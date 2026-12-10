@@ -1,0 +1,155 @@
+/**
+ * Горизонтальная лента коллекций (см. CollectionStrip.tsx).
+ */
+.sec {
+  min-width: 0;
+  margin-top: -6px;
+}
+.secTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 400;
+}
+.secSub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+/* Десктоп: однострочная лента со снэпом (как в оригинале), не сетка */
+.wrap {
+  position: relative;
+  min-width: 0;
+  margin-top: 16px;
+}
+/* Круглая стрелка справа (только ПК) */
+.arrow {
+  position: absolute;
+  top: 100px;
+  right: -8px;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-soft);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+}
+.arrow:hover {
+  background: var(--surface-2);
+}
+/* Стрелки видны только при наведении на секцию */
+.arrow {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    background-color 0.15s ease;
+}
+.wrap:hover .arrow,
+.wrap:focus-within .arrow {
+  opacity: 1;
+  pointer-events: auto;
+}
+.arrowBack {
+  right: auto;
+  left: -8px;
+}
+@media (max-width: 700px) {
+  .arrow {
+    display: none;
+  }
+}
+.grid {
+  display: grid;
+  grid-template-columns: none;
+  grid-template-rows: auto;
+  grid-auto-flow: column;
+  grid-auto-columns: 300px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  gap: 12px;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  /* Мягкое затухание обрезанных краёв вместо жёсткого среза.
+     В крайних положениях соответствующий край не затухает (классы ниже) */
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 48px,
+    #000 calc(100% - 48px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 48px,
+    #000 calc(100% - 48px),
+    transparent
+  );
+}
+.grid.noFadeL {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+}
+.grid.noFadeR {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000);
+  mask-image: linear-gradient(90deg, transparent, #000 48px, #000);
+}
+.grid.noFadeL.noFadeR {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.grid::-webkit-scrollbar {
+  display: none;
+}
+.item {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid {
+    scroll-behavior: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  /* Порядок в мобильной ленте задаёт проп mobileOrder */
+  .sec {
+    order: var(--m-order, 7);
+    min-width: 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: none;
+    grid-template-rows: auto;
+    grid-auto-flow: column;
+    grid-auto-columns: min(329px, calc(100vw - 32px));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline-start: 16px;
+    gap: 12px;
+    margin: 0 -16px;
+    padding: 0 16px 4px;
+    scrollbar-width: none;
+  }
+  .grid::-webkit-scrollbar {
+    display: none;
+  }
+  .item {
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  /* ВАЖНО: тут НЕ должно быть `.item > a { height: 100% }` —
+     его специфичность выше, чем у `.poster { height: 219px }`, и оно
+     затирает высоту: 100% от авто-родителя = 0, карточки схлопываются.
+     Высоту строк держит сам грид (stretch по умолчанию). */
+}

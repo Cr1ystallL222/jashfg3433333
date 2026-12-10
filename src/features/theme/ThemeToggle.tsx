@@ -30,7 +30,15 @@ export function ThemeToggle() {
       onClick={toggle}
     >
       <span className={styles.tile}>
-        <Icon name="sun" size={20} />
+        {/* Солнце/луна — кроссфейд с поворотом (оба в одном слоте) */}
+        <span className={styles.iconStack} aria-hidden="true">
+          <span className={cn(styles.icon, light && styles.iconShown)}>
+            <Icon name="sun" size={20} />
+          </span>
+          <span className={cn(styles.icon, !light && styles.iconShown)}>
+            <Icon name="moon" size={18} />
+          </span>
+        </span>
       </span>
       <span className={styles.label}>{t("theme.light")}</span>
       <span className={cn(styles.track, light && styles.trackOn)} aria-hidden="true">

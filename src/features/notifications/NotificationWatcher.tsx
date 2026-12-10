@@ -22,8 +22,11 @@ import { SystemNotice } from "./SystemNotice";
 import { notifyArrived } from "./useUnreadCount";
 import { localizeCustomText } from "./notif-text";
 
-/** Интервал опроса (мгновенные проверки — по фокусу вкладки, см. ниже) */
-const POLL_MS = 15_000;
+/**
+ * P2-7: интервал 30с (было 15с) + мгновенно по фокусу.
+ * Опрос лёгкий (последние 50), дубли с панелью терпимы до переезда на WS.
+ */
+const POLL_MS = 30_000;
 /** Сколько id помним (хватит за глаза, старые отваливаются) */
 const SEEN_CAP = 50;
 const SEEN_KEY = "opensea-seen-critical";

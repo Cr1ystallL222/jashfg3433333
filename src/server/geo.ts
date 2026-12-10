@@ -62,16 +62,37 @@ export async function lookupCountryByIp(ip: string): Promise<string | null> {
   }
 }
 
-/** Страна запроса: бесплатные заголовки → осторожный lookup → null */
+/**
+ * Страна запроса: бесплатные заголовки → осторожный lookup → null.
+ * ВНИМАНИЕ: дергает сеть до 2.5с — на горячем пути (регистрация/вход)
+ * НЕ await'ить, а использовать countryFromHeaders + backfillCountry ниже.
+ */
 export async function resolveRequestCountry(h: Headers, ip: string): Promise<string | null> {
   return countryFromHeaders(h) ?? (await lookupCountryByIp(ip));
 }
 
 /**
+ * №7: фоновая добивка страны. Вызывать через `void` после ответа:
+ * заголовки уже записаны сразу, lookup догоняет и дописывает строку.
+ */
+export function backfillCountry(accountId: string, h: Headers, ip: string): void {
+  void (async () => {
+    try {
+      const current = await db.accounts.findById(accountId);
+      if (!current || current.country) return;
+      const country = countryFromHeaders(h) ?? (await lookupCountryByIp(ip));
+      if (country) await db.accounts.update(accountId, { country });
+    } catch {
+      /* статистика — не повод ломать вход */
+    }
+  })();
+}
+
+/**
  * Добивка старых аккаунтов (у новых поля уже есть с регистрации).
- * provider при входе известен ТОЧНО (пароль проверили / Google подтвердил),
- * страну добираем только если пусто. Ошибки глотаем: статистика
- * никогда не должна ронять вход.
+ * provider при входе известен ТОЧНО (пароль проверили / Google подтвердил).
+ * Быстрая часть (заголовки) — сразу, медленный lookup — фоном через
+ * backfillCountry: вход никогда не ждёт сеть.
  */
 export async function ensureAccountOrigin(
   account: Pick<AccountRow, "id" | "provider" | "country">,
@@ -81,14 +102,17 @@ export async function ensureAccountOrigin(
 ): Promise<void> {
   const patch: { provider?: AuthProvider; country?: string } = {};
   if (!account.provider) patch.provider = provider;
+  // Страна из заголовков — мгновенно; lookup — только фоном ниже.
   if (!account.country) {
-    const country = await resolveRequestCountry(h, ip);
-    if (country) patch.country = country;
+    const fast = countryFromHeaders(h);
+    if (fast) patch.country = fast;
   }
-  if (Object.keys(patch).length === 0) return;
-  try {
-    await db.accounts.update(account.id, patch);
-  } catch {
-    /* статистика — не повод ломать вход */
+  if (Object.keys(patch).length > 0) {
+    try {
+      await db.accounts.update(account.id, patch);
+    } catch {
+      /* статистика — не повод ломать вход */
+    }
   }
+  if (!account.country && !patch.country) backfillCountry(account.id, h, ip);
 }

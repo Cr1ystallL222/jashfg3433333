@@ -6,14 +6,16 @@
  */
 import { notFound } from "next/navigation";
 import { getSessionUser } from "@/server/auth/session";
-import { isAdminEmail } from "@/server/auth/admin";
+import { isAdminAccount } from "@/server/auth/admin";
+import { db } from "@/server/db";
 import { ClientManage } from "@/widgets/admin/ClientManage";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminClientPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await getSessionUser();
-  if (!isAdminEmail(user?.email)) notFound();
+  const full = user ? await db.accounts.findById(user.id) : undefined;
+  if (!isAdminAccount(full)) notFound();
   const { id } = await params;
   return <ClientManage clientId={id} />;
 }
